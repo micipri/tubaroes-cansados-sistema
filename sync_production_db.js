@@ -1,8 +1,36 @@
 const fs = require('fs');
 const path = require('path');
 
+function ensureAthleteColumns(db) {
+    if (!db || db.isPostgres) return;
+    const requiredColumns = [
+        { name: 'store_items', def: "TEXT DEFAULT '[]'" },
+        { name: 'store_amount', def: "REAL DEFAULT 0" },
+        { name: 'total_amount', def: "REAL DEFAULT 0" },
+        { name: 'responsible_name', def: "TEXT DEFAULT NULL" },
+        { name: 'responsible_cpf', def: "TEXT DEFAULT NULL" },
+        { name: 'responsible_phone', def: "TEXT DEFAULT NULL" },
+        { name: 'responsible_email', def: "TEXT DEFAULT NULL" },
+        { name: 'responsible_birth', def: "TEXT DEFAULT NULL" }
+    ];
+
+    db.all("PRAGMA table_info(athletes)", (err, columns) => {
+        if (!err && columns) {
+            requiredColumns.forEach(col => {
+                if (!columns.some(c => c.name === col.name)) {
+                    db.run(`ALTER TABLE athletes ADD COLUMN ${col.name} ${col.def}`, (alterErr) => {
+                        if (alterErr) console.warn(`Aviso ao adicionar coluna ${col.name}:`, alterErr.message);
+                        else console.log(`✅ [Schema Migration] Coluna ${col.name} adicionada com sucesso em athletes.`);
+                    });
+                }
+            });
+        }
+    });
+}
+
 function syncProductionDatabase(db, callback) {
-    console.log('🚀 [DB Sync] Iniciando sincronização e limpeza da base de produção...');
+    console.log('🚀 [DB Sync] Iniciando sincronização e limpeza da base de produção para lançamento...');
+    ensureAthleteColumns(db);
 
     // 1. Fazer backup de segurança do SQLite se for SQLite
     if (!db.isPostgres) {
@@ -10,7 +38,7 @@ function syncProductionDatabase(db, callback) {
             const dataDir = '/app/data';
             const dbFile = path.join(dataDir, 'database.sqlite');
             if (fs.existsSync(dbFile)) {
-                const bakFile = path.join(dataDir, `database.sqlite.bak_pre_wipe_${Date.now()}`);
+                const bakFile = path.join(dataDir, `database.sqlite.bak_pre_launch_${Date.now()}`);
                 fs.copyFileSync(dbFile, bakFile);
                 console.log(`📦 [DB Sync] Backup de segurança criado em: ${bakFile}`);
             }
@@ -48,7 +76,15 @@ function syncProductionDatabase(db, callback) {
     });
 
     Promise.all(clearPromises).then(() => {
-        // 3. Dados Oficiais dos 10 Anos (extraídos da base local configurada)
+        // Resetar auto-increment counters no SQLite
+        if (!db.isPostgres) {
+            db.run("DELETE FROM sqlite_sequence WHERE name IN ('athletes', 'store_sales', 'online_orders', 'registrations', 'registrations_mod2', 'party_tickets', 'event_costs', 'party_costs', 'coupons', 'assessorias', 'store_products')", [], (seqErr) => {
+                if (seqErr) console.warn('Aviso ao resetar sequências:', seqErr.message);
+                else console.log('🧹 [DB Sync] Contadores de sequência zerados com sucesso.');
+            });
+        }
+
+        // 3. Dados Oficiais dos 10 Anos
         const assessorias = [
             { id: 1, name: 'Assessoria Águas Abertas', responsible_name: 'Treinador Carlos', phone: '27999998888', email: null },
             { id: 2, name: 'Tubarões Cansados Clube', responsible_name: 'Michel Cipriano', phone: '27999990000', email: 'contato@tubaroescansados.com.br' },
@@ -109,35 +145,8 @@ function syncProductionDatabase(db, callback) {
             }
         });
 
-        console.log('✅ [DB Sync] Sincronização e carga inicial concluídas com sucesso!');
-        if (callback) callback(null, { success: true, message: 'Base de produção limpa e sincronizada com sucesso!' });
-    });
-}
-
-function ensureAthleteColumns(db) {
-    if (!db || db.isPostgres) return;
-    const requiredColumns = [
-        { name: 'store_items', def: "TEXT DEFAULT '[]'" },
-        { name: 'store_amount', def: "REAL DEFAULT 0" },
-        { name: 'total_amount', def: "REAL DEFAULT 0" },
-        { name: 'responsible_name', def: "TEXT DEFAULT NULL" },
-        { name: 'responsible_cpf', def: "TEXT DEFAULT NULL" },
-        { name: 'responsible_phone', def: "TEXT DEFAULT NULL" },
-        { name: 'responsible_email', def: "TEXT DEFAULT NULL" },
-        { name: 'responsible_birth', def: "TEXT DEFAULT NULL" }
-    ];
-
-    db.all("PRAGMA table_info(athletes)", (err, columns) => {
-        if (!err && columns) {
-            requiredColumns.forEach(col => {
-                if (!columns.some(c => c.name === col.name)) {
-                    db.run(`ALTER TABLE athletes ADD COLUMN ${col.name} ${col.def}`, (alterErr) => {
-                        if (alterErr) console.warn(`Aviso ao adicionar coluna ${col.name}:`, alterErr.message);
-                        else console.log(`✅ [Schema Migration] Coluna ${col.name} adicionada com sucesso em athletes.`);
-                    });
-                }
-            });
-        }
+        console.log('✅ [DB Sync] Base limpa e inicializada com sucesso para o lançamento oficial!');
+        if (callback) callback(null, { success: true, message: 'Base de dados limpa e pronta para o lançamento!' });
     });
 }
 
@@ -145,24 +154,24 @@ function runAutoSyncIfPending(db) {
     ensureAthleteColumns(db);
 
     const dataDir = '/app/data';
-    const markerFile = path.join(dataDir, '.synced_10anos_v2');
+    const markerFile = path.join(dataDir, '.synced_launch_ready_v1');
 
     // Se estiver rodando no Railway (/app/data existe) e ainda não sincronizou
     if (fs.existsSync(dataDir)) {
         if (!fs.existsSync(markerFile)) {
-            console.log('⚡ [DB Sync] Primeira inicialização detectada em /app/data. Executando sincronização automática...');
+            console.log('⚡ [DB Sync] Preparando base oficial para lançamento em /app/data...');
             syncProductionDatabase(db, (err) => {
                 if (!err) {
                     try {
                         fs.writeFileSync(markerFile, JSON.stringify({ synced_at: new Date().toISOString() }));
-                        console.log('🏷️ [DB Sync] Marcador .synced_10anos_v2 gravado.');
+                        console.log('🏷️ [DB Sync] Marcador .synced_launch_ready_v1 gravado.');
                     } catch (e) {
                         console.warn('Erro ao gravar marcador:', e.message);
                     }
                 }
             });
         } else {
-            console.log('ℹ️ [DB Sync] Base de produção já sincronizada anteriormente (marcador ativo).');
+            console.log('ℹ️ [DB Sync] Base oficial de lançamento já ativa (marcador ativo).');
         }
     }
 }
