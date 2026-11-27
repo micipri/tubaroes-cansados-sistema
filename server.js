@@ -91,6 +91,14 @@ app.get('/confirmacao-inscricao', (req, res) => {
     res.sendFile('confirmacao.html', { root: path.join(__dirname, 'public') });
 });
 
+app.get('/produtos', (req, res) => {
+    res.sendFile('produtos.html', { root: path.join(__dirname, 'public') });
+});
+
+app.get('/conhecer-produtos', (req, res) => {
+    res.sendFile('produtos.html', { root: path.join(__dirname, 'public') });
+});
+
 
 
 // ─── Public static assets (CSS, JS, images) ──────────────────────────────────
