@@ -79,15 +79,25 @@ app.post('/api/admin/sync-database-clean', requireAuth, requireMaster, (req, res
 });
 
 // ─── Landing page, Inscrição & Confirmação ──────────────────────────────────
+// Controle de liberação das inscrições (defina true quando for abrir oficialmente)
+const INSCRICOES_ABERTAS = process.env.INSCRICOES_ABERTAS === 'true' || false;
+
+function checkInscricoesAbertas(req, res, next) {
+    if (INSCRICOES_ABERTAS || (req.session && req.session.userId) || req.query.preview === 'admin') {
+        return next();
+    }
+    return res.redirect('/#invasao-vix');
+}
+
 app.get('/', (req, res) => {
     res.sendFile('landing.html', { root: path.join(__dirname, 'public') });
 });
 
-app.get('/inscricao', (req, res) => {
+app.get('/inscricao', checkInscricoesAbertas, (req, res) => {
     res.sendFile('inscricao.html', { root: path.join(__dirname, 'public') });
 });
 
-app.get('/confirmacao-inscricao', (req, res) => {
+app.get('/confirmacao-inscricao', checkInscricoesAbertas, (req, res) => {
     res.sendFile('confirmacao.html', { root: path.join(__dirname, 'public') });
 });
 
@@ -614,6 +624,9 @@ function adjustTshirtStock(cleanTshirt, existingAthlete) {
 
 // Public endpoint: Concluir Inscrição com Validação, Produtos da Loja e Pagamento PIX
 app.post('/api/public/complete-registration', (req, res) => {
+    if (!INSCRICOES_ABERTAS && !(req.session && req.session.userId)) {
+        return res.status(403).json({ error: 'As inscrições ainda não estão abertas ao público. Aguarde a abertura oficial!' });
+    }
     const { athlete, store_items = [] } = req.body;
     const payment_method = 'Pix';
 
