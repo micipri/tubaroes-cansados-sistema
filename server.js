@@ -80,7 +80,7 @@ app.post('/api/admin/sync-database-clean', requireAuth, requireMaster, (req, res
 
 // ─── Landing page, Inscrição & Confirmação ──────────────────────────────────
 // Controle de liberação das inscrições (defina true quando for abrir oficialmente)
-const INSCRICOES_ABERTAS = process.env.INSCRICOES_ABERTAS === 'true' || false;
+const INSCRICOES_ABERTAS = process.env.INSCRICOES_ABERTAS !== 'false';
 
 function checkInscricoesAbertas(req, res, next) {
     if (INSCRICOES_ABERTAS || (req.session && req.session.userId) || req.query.preview === 'admin') {
