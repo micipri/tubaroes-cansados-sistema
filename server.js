@@ -786,7 +786,7 @@ app.post('/api/public/complete-registration', (req, res) => {
 
                 const defaultPixKey = 'ostubaroescansados@gmail.com';
                 const defaultPixPayload = '00020126850014br.gov.bcb.pix0128ostubaroescansados@gmail.com0231Pagamento aos Tubarões Cansados5204000053039865802BR5918Michel C. M. Alves6002NA62070503***6304E5D9';
-                const defaultPixReceiver = 'Michel C. M. Alves';
+                const defaultPixReceiver = 'Michel Cipriano Macedo Alves';
                 const defaultPixQrImage = '/pix_qrcode.jpg';
                 const defaultCardLink = 'https://mpago.la/tubaroescansados';
 

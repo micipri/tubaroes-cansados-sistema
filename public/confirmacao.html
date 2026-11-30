@@ -715,9 +715,9 @@
         <div id="final-payment-view">
             <div class="success-box">
                 <div class="success-circle"><i class="ri-check-line"></i></div>
-                <h1 style="font-size: 2.2rem; font-weight: 900; margin-bottom: 6px; color: #fff;">Inscrição Confirmada!</h1>
+                <h1 style="font-size: 2.2rem; font-weight: 900; margin-bottom: 6px; color: #fff;">Inscrição Registrada!</h1>
                 <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.5rem;">
-                    Seus dados foram gravados com sucesso. Conclua seu pagamento abaixo para garantir seu kit oficial!
+                    Seus dados foram gravados com sucesso. Conclua seu pagamento via Pix abaixo para validar sua inscrição e garantir seu kit oficial!
                 </p>
 
                 <!-- Resumo do Pedido -->
@@ -759,7 +759,7 @@
 
                     <!-- Dados do Favorecido -->
                     <div style="background: rgba(0, 0, 0, 0.4); border-radius: 10px; padding: 10px 14px; margin: 14px 0; text-align: left; font-size: 0.85rem; border: 1px solid rgba(255, 255, 255, 0.08);">
-                        <div style="color: var(--text-muted); margin-bottom: 3px;">Favorecido: <strong style="color: #fff;" id="fin-pix-receiver">Michel C. M. Alves</strong></div>
+                        <div style="color: var(--text-muted); margin-bottom: 3px;">Favorecido: <strong style="color: #fff;" id="fin-pix-receiver">Michel Cipriano Macedo Alves</strong> <span style="color:#fbbf24; font-size:0.8rem; font-weight:600;">(Fundador Tubarões Cansados)</span></div>
                         <div style="color: var(--text-muted);">Descrição: <strong style="color: #38bdf8;">Pagamento aos Tubarões Cansados</strong></div>
                     </div>
 
@@ -785,9 +785,55 @@
                         </div>
                     </div>
 
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem; line-height: 1.4;">
-                        Após o pagamento, guarde o comprovante. Assim que identificado, sua inscrição estará confirmada para retirada do kit oficial.
-                    </p>
+                    <!-- Informações e Passo a Passo da Confirmação -->
+                    <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 14px; padding: 1.5rem 1.25rem; margin-top: 1.75rem; text-align: left; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 800; color: #fbbf24; margin-bottom: 1rem; border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 0.6rem;">
+                            <i class="ri-information-fill" style="font-size: 1.3rem;"></i>
+                            <span>Como funciona o pagamento e a confirmação (Passo a Passo)</span>
+                        </div>
+
+                        <!-- Passo 1 -->
+                        <div style="display: flex; gap: 12px; margin-bottom: 1.1rem; align-items: flex-start;">
+                            <span style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 900; font-size: 0.85rem; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">1</span>
+                            <div style="font-size: 0.92rem; color: #e2e8f0; line-height: 1.55;">
+                                <strong>Pagamento via Pix:</strong> Faça o pagamento através do Pix utilizando o QR Code ou uma das opções (Copia e Cola / Chave E-mail) acima. No aplicativo do seu banco, confirme se a conta de destino está em nome de <strong style="color: #fbbf24;">Michel Cipriano Macedo Alves</strong> (ou <em>Michel C. M. Alves</em>), que é um dos fundadores dos Tubarões Cansados.
+                            </div>
+                        </div>
+
+                        <!-- Passo 2 -->
+                        <div style="display: flex; gap: 12px; margin-bottom: 1.2rem; align-items: flex-start;">
+                            <span style="background: linear-gradient(135deg, #38bdf8, #0284c7); color: #000; font-weight: 900; font-size: 0.85rem; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">2</span>
+                            <div style="font-size: 0.92rem; color: #e2e8f0; line-height: 1.55;">
+                                <strong>Conferência e Confirmação Pessoal:</strong> Fique tranquilo! Cada inscrição será conferida e confirmada <strong>individualmente e pessoalmente pelo próprio Michel</strong>. Após realizado o pagamento da sua inscrição e dos itens que você eventualmente comprou, ele irá te passar uma mensagem por <strong>WhatsApp</strong> ou <strong>E-mail</strong> confirmando o valor recebido e a sua inscrição oficial.
+                            </div>
+                        </div>
+
+                        <!-- Alerta Importante -->
+                        <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 10px; padding: 12px 14px; margin-bottom: 1.1rem; font-size: 0.9rem; color: #fca5a5; line-height: 1.5;">
+                            <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; margin-bottom: 4px; color: #ef4444;">
+                                <i class="ri-alert-fill" style="font-size: 1.1rem;"></i>
+                                <span>Atenção: Validação da Vaga</span>
+                            </div>
+                            Não basta apenas você ter chegado até esta página: o pagamento via Pix precisa ser realizado e posteriormente confirmado para que sua inscrição esteja <strong>100% garantida</strong>.
+                        </div>
+
+                        <!-- Devolução sem estresse -->
+                        <div style="display: flex; gap: 8px; align-items: flex-start; font-size: 0.88rem; color: #94a3b8; line-height: 1.5; margin-bottom: 1.25rem;">
+                            <i class="ri-shield-check-fill" style="color: #34d399; font-size: 1.15rem; flex-shrink: 0; margin-top: 2px;"></i>
+                            <span>Se houver qualquer problema, duplicidade ou erro de valor, o seu pagamento poderá ser devolvido prontamente, não se preocupe!</span>
+                        </div>
+
+                        <!-- Dúvidas / WhatsApp do Michel -->
+                        <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1rem; text-align: center;">
+                            <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 10px;">
+                                Se houver alguma dúvida, fique à vontade para acionar o Michel pelo WhatsApp:
+                            </p>
+                            <a href="https://wa.me/5527992990002?text=Ol%C3%A1%20Michel%2C%20acabei%20de%20fazer%20minha%20inscri%C3%A7%C3%A3o%20na%20Invas%C3%A3o%20VIX!" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #25D366; color: #fff; font-weight: 800; font-size: 0.95rem; padding: 12px 24px; border-radius: 99px; text-decoration: none; box-shadow: 0 4px 16px rgba(37, 211, 102, 0.4); transition: transform 0.2s, background 0.2s;">
+                                <i class="ri-whatsapp-fill" style="font-size: 1.3rem;"></i>
+                                <span>Chamar no WhatsApp: (27) 99299 0002</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <div style="margin-top: 2rem;">
