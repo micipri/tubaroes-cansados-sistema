@@ -445,6 +445,9 @@ async function loadAthletes() {
                     <button type="button" class="btn btn-primary" onclick="openAthleteModal(${a.id})" style="padding: 4px 8px; font-size: 0.8rem;" title="Ver ficha e opções de pagamento">
                         <i class="ri-folder-user-line"></i> Ficha
                     </button>
+                    <button type="button" class="btn" onclick="openAthleteEmailModal(${a.id})" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 4px 8px; font-size: 0.8rem;" title="Responder por E-mail">
+                        <i class="ri-mail-send-line"></i>
+                    </button>
                     <button type="button" class="btn-icon btn-danger" onclick="deleteAthleteHandler(${a.id})" title="Excluir atleta">
                         <i class="ri-delete-bin-line"></i>
                     </button>
@@ -579,6 +582,9 @@ async function openAthleteModal(athleteId) {
                             <button type="button" class="btn btn-pix" onclick="confirmPaymentHandler(${a.id}, 'Pix', ${totalToPay})" style="padding: 12px 28px; font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff;">
                                 <i class="ri-checkbox-circle-fill"></i> Confirmar Pagamento PIX (${formatCurrency(totalToPay)})
                             </button>
+                            <button type="button" class="btn" onclick="openAthleteEmailModal(${a.id})" style="padding: 12px 24px; font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; border: 1px solid #38bdf8; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35);">
+                                <i class="ri-mail-send-line" style="font-size: 1.2rem;"></i> Responder por E-mail
+                            </button>
                         </div>
                     </div>
                 ` : `
@@ -590,6 +596,9 @@ async function openAthleteModal(athleteId) {
                             Confirmado em ${formatDate(a.payment_date)} ${a.confirmed_by ? `por <strong>${a.confirmed_by}</strong>` : ''} • Total: <strong>${formatCurrency(totalToPay)}</strong>.
                         </p>
                         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                            <button type="button" class="btn" onclick="openAthleteEmailModal(${a.id})" style="padding: 10px 22px; font-size: 0.95rem; font-weight: 800; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; border: 1px solid #38bdf8; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35);">
+                                <i class="ri-mail-send-line" style="font-size: 1.15rem;"></i> Responder por E-mail
+                            </button>
                             <button type="button" class="btn" onclick="cancelPaymentHandler(${a.id})" style="background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #f87171; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem;">
                                 <i class="ri-close-circle-line"></i> Reverter para Pendente
                             </button>
@@ -629,6 +638,9 @@ window.confirmPaymentHandler = async function(athleteId, method, price) {
         loadDashboard();
 
         alert(`✓ Pagamento via ${method} confirmado com sucesso! Valor contabilizado no Financeiro.`);
+        if (confirm(`Deseja abrir a janela para responder ao atleta por e-mail agora?`)) {
+            openAthleteEmailModal(athleteId);
+        }
     } catch (err) {
         alert('Erro ao confirmar pagamento: ' + err.message);
     }
@@ -671,6 +683,341 @@ window.goToAthleteCheckin = function(athleteId) {
     setTimeout(() => {
         selectAthleteForCheckin(athleteId);
     }, 200);
+};
+
+// ═══════════════════════════════════════════════════════════════
+// RESPONDER POR E-MAIL AO ATLETA (CONFIRMAÇÃO DE INSCRIÇÃO)
+// ═══════════════════════════════════════════════════════════════
+
+function buildAthleteEmailText(a) {
+    const totalToPay = (parseFloat(a.total_amount) > 0 ? parseFloat(a.total_amount) : (parseFloat(a.price) || 0));
+
+    let storeItems = [];
+    try {
+        if (a.store_items) {
+            storeItems = typeof a.store_items === 'string' ? JSON.parse(a.store_items) : a.store_items;
+        }
+    } catch (e) {
+        storeItems = [];
+    }
+
+    let storeSection = '';
+    if (storeItems && storeItems.length > 0) {
+        storeSection = '\nITENS EXTRAS ADQUIRIDOS NA LOJA:\n' + storeItems.map(it => `• ${it.quantity}x ${it.name} - ${formatCurrency(it.subtotal || (it.unit_price * it.quantity))}`).join('\n') + '\n';
+    }
+
+    let assessoriaLine = a.assessoria_name ? `• Assessoria Esportiva: ${a.assessoria_name}${a.coupon_code ? ` (Cupom: ${a.coupon_code})` : ''}\n` : '';
+    let respLines = a.responsible_name ? `• Responsável Legal: ${a.responsible_name} (CPF: ${formatCpf(a.responsible_cpf)}, WhatsApp: ${formatPhone(a.responsible_phone)})\n` : '';
+    let medLines = a.medical_notes ? `• Observações Médicas / Alergias: ${a.medical_notes}\n` : '';
+
+    return `Olá, ${a.name}! 🦈
+
+Temos a alegria de informar que a sua inscrição para a INVASÃO VIX - 10 ANOS DOS TUBARÕES CANSADOS está CONFIRMADA com sucesso!
+
+Agradecemos imensamente pela sua participação e por celebrar conosco esta marca histórica de 10 anos de superação, união e paixão pelas águas abertas. Estamos preparando um evento inesquecível!
+
+Confira abaixo o resumo completo da sua inscrição:
+==================================================
+DADOS DA PROVA & PAGAMENTO:
+• Prova / Modalidade: ${a.category}
+• Tamanho da Camisa Oficial: ${a.tshirt_size || '—'}
+• Valor Total Pago: ${formatCurrency(totalToPay)}${parseFloat(a.store_amount) > 0 ? ` (Inscrição: ${formatCurrency(a.price)} + Produtos Loja: ${formatCurrency(a.store_amount)})` : ''}
+• Forma de Pagamento: ${a.payment_method ? a.payment_method.toUpperCase() : 'PIX'}
+• Status: INSCRIÇÃO E PAGAMENTO CONFIRMADOS ✓
+${storeSection}
+DADOS CADASTRAIS FORNECIDOS:
+• Nome Completo: ${a.name}
+• CPF: ${formatCpf(a.cpf)}
+• Data de Nascimento: ${formatDate(a.birth_date)} (${a.gender || 'Gênero não informado'})
+• Telefone / WhatsApp: ${formatPhone(a.phone)}
+• E-mail: ${a.email}
+${assessoriaLine}${respLines}• Contato de Emergência: ${a.emergency_contact_name || 'Não informado'} ${a.emergency_contact_phone ? `(${formatPhone(a.emergency_contact_phone)})` : ''}
+${medLines}==================================================
+
+INFORMAÇÕES IMPORTANTES DO EVENTO:
+• Local do Evento: Perto da Guarderia (o ponto de encontro exato e detalhes técnicos serão divulgados nos canais oficiais mais próximo ao evento).
+• Retirada do Kit: Em breve divulgaremos no grupo e em nossas redes sociais a data, horários e local exato para a entrega dos kits (camisa oficial, touca de silicone dos 10 anos e número de prova).
+
+Se tiver qualquer dúvida ou necessitar de alguma alteração, fique à vontade para responder diretamente a este e-mail ou falar comigo no WhatsApp: (27) 99299-0002.
+
+Nos vemos na água! 🌊🦈🔥
+
+Com carinho,
+Michel Cipriano Macedo Alves
+Tubarões Cansados - Natação em Águas Abertas
+https://www.tubaroescansados.com.br`;
+}
+
+// Modal popup in-page para responder por e-mail
+window.openAthleteEmailModal = async function(athleteId) {
+    const a = await fetchData(`athletes/${athleteId}`);
+    if (!a) {
+        alert('Erro ao carregar dados do atleta.');
+        return;
+    }
+
+    const emailSubject = `Inscrição Confirmada - Invasão VIX 10 Anos | Tubarões Cansados`;
+    const emailBody = buildAthleteEmailText(a);
+
+    // Remove any previous email modal if exists
+    const existing = document.getElementById('athlete-email-modal-overlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'athlete-email-modal-overlay';
+    overlay.style.cssText = `
+        position: fixed; inset: 0; z-index: 10001;
+        background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+        display: flex; align-items: center; justify-content: center; padding: 1rem;
+    `;
+
+    overlay.innerHTML = `
+        <div style="
+            background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px; padding: 1.75rem; width: 100%; max-width: 760px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.85); max-height: 92vh; overflow-y: auto;
+            position: relative; animation: modalIn .2s ease;
+        ">
+            <!-- Header -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.75rem;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <i class="ri-mail-send-fill" style="color: #38bdf8; font-size: 1.4rem;"></i>
+                        <h3 style="margin: 0; color: #fff; font-size: 1.25rem;">Responder por E-mail</h3>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">
+                        Atleta: <strong style="color: #fbbf24;">${escapeHtml(a.name)}</strong> (Inscrição #${a.id})
+                    </div>
+                </div>
+                <button type="button" id="email-modal-close-btn" style="background: none; border: none; color: rgba(255,255,255,0.6); font-size: 1.8rem; cursor: pointer; line-height: 1; padding: 0 4px;">&times;</button>
+            </div>
+
+            <!-- Destinatário e Assunto com botões de cópia -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem;">
+                <!-- E-mail Destinatário -->
+                <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: #38bdf8; margin-bottom: 4px; text-transform: uppercase;">
+                        <i class="ri-at-line"></i> Endereço de E-mail do Atleta:
+                    </label>
+                    <div style="display: flex; gap: 6px;">
+                        <input type="text" id="athlete-email-address-input" readonly value="${escapeHtml(a.email)}" style="flex: 1; background: #0b1329; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px 10px; color: #fff; font-size: 0.88rem; outline: none;" onclick="this.select()">
+                        <button type="button" id="btn-copy-athlete-email" class="btn" style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.5); color: #38bdf8; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap;">
+                            <i class="ri-file-copy-line"></i> Copiar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Assunto -->
+                <div>
+                    <label style="display: block; font-size: 0.8rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; text-transform: uppercase;">
+                        <i class="ri-chat-smile-2-line"></i> Assunto do E-mail:
+                    </label>
+                    <div style="display: flex; gap: 6px;">
+                        <input type="text" id="athlete-email-subject-input" readonly value="${escapeHtml(emailSubject)}" style="flex: 1; background: #0b1329; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; padding: 8px 10px; color: #fff; font-size: 0.88rem; outline: none;" onclick="this.select()">
+                        <button type="button" id="btn-copy-athlete-subject" class="btn" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.5); color: #fbbf24; padding: 8px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; white-space: nowrap;">
+                            <i class="ri-file-copy-line"></i> Copiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mensagem Pré-Formatada -->
+            <div style="margin-bottom: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label style="font-size: 0.82rem; font-weight: 700; color: #e2e8f0; text-transform: uppercase;">
+                        <i class="ri-file-text-line"></i> Mensagem Pré-Formatada de Confirmação:
+                    </label>
+                    <span style="font-size: 0.78rem; color: var(--text-secondary);">Você pode editar o texto abaixo antes de copiar, se desejar</span>
+                </div>
+                <textarea id="athlete-email-body-textarea" style="
+                    width: 100%; height: 320px; background: #060b18; color: #f8fafc;
+                    border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 14px;
+                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                    font-size: 0.9rem; line-height: 1.6; resize: vertical; outline: none; box-sizing: border-box;
+                ">${escapeHtml(emailBody)}</textarea>
+            </div>
+
+            <!-- Barra de Ações -->
+            <div style="display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <!-- Botão Copiar Mensagem Completa -->
+                    <button type="button" id="btn-copy-full-email-message" class="btn" style="
+                        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+                        color: #000; font-weight: 800; font-size: 0.92rem; padding: 10px 22px;
+                        border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+                        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35); transition: transform 0.2s;
+                    ">
+                        <i class="ri-file-copy-fill" style="font-size: 1.15rem;"></i>
+                        <span>Copiar Mensagem Completa</span>
+                    </button>
+
+                    <!-- Botão Abrir no Cliente de E-mail (mailto) -->
+                    <a id="btn-open-mailto-client" href="mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}" target="_blank" class="btn" style="
+                        background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4);
+                        color: #38bdf8; font-weight: 700; font-size: 0.88rem; padding: 10px 18px;
+                        border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+                    ">
+                        <i class="ri-mail-open-line"></i> Abrir no Aplicativo de E-mail
+                    </a>
+
+                    <!-- Botão Abrir em Nova Janela -->
+                    <button type="button" id="btn-open-separate-window" class="btn" style="
+                        background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+                        color: #cbd5e1; font-weight: 600; font-size: 0.85rem; padding: 10px 14px;
+                        border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+                    ">
+                        <i class="ri-external-link-line"></i> Abrir em Janela Separada
+                    </button>
+                </div>
+
+                <button type="button" id="btn-close-email-modal-footer" class="btn" style="
+                    background: rgba(255, 255, 255, 0.1); color: #fff; padding: 9px 18px;
+                    border-radius: 8px; border: none; cursor: pointer; font-size: 0.88rem;
+                ">Fechar</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    // Event listeners
+    const closeModal = () => overlay.remove();
+    document.getElementById('email-modal-close-btn').onclick = closeModal;
+    document.getElementById('btn-close-email-modal-footer').onclick = closeModal;
+
+    // Copiar E-mail
+    document.getElementById('btn-copy-athlete-email').onclick = function() {
+        const input = document.getElementById('athlete-email-address-input');
+        navigator.clipboard.writeText(input.value).then(() => {
+            const orig = this.innerHTML;
+            this.innerHTML = '<i class="ri-check-line"></i> Copiado!';
+            this.style.background = '#10b981';
+            this.style.color = '#fff';
+            setTimeout(() => {
+                this.innerHTML = orig;
+                this.style.background = 'rgba(56, 189, 248, 0.2)';
+                this.style.color = '#38bdf8';
+            }, 2000);
+        });
+    };
+
+    // Copiar Assunto
+    document.getElementById('btn-copy-athlete-subject').onclick = function() {
+        const input = document.getElementById('athlete-email-subject-input');
+        navigator.clipboard.writeText(input.value).then(() => {
+            const orig = this.innerHTML;
+            this.innerHTML = '<i class="ri-check-line"></i> Copiado!';
+            this.style.background = '#10b981';
+            this.style.color = '#fff';
+            setTimeout(() => {
+                this.innerHTML = orig;
+                this.style.background = 'rgba(245, 158, 11, 0.2)';
+                this.style.color = '#fbbf24';
+            }, 2000);
+        });
+    };
+
+    // Copiar Mensagem Completa
+    document.getElementById('btn-copy-full-email-message').onclick = function() {
+        const textarea = document.getElementById('athlete-email-body-textarea');
+        navigator.clipboard.writeText(textarea.value).then(() => {
+            const orig = this.innerHTML;
+            this.innerHTML = '<i class="ri-check-double-line"></i> <span>✓ Mensagem Copiada com Sucesso!</span>';
+            this.style.background = '#10b981';
+            this.style.color = '#fff';
+            setTimeout(() => {
+                this.innerHTML = orig;
+                this.style.background = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)';
+                this.style.color = '#000';
+            }, 2500);
+        });
+    };
+
+    // Atualizar link mailto se usuário alterar textarea
+    document.getElementById('athlete-email-body-textarea').oninput = function() {
+        const updatedBody = this.value;
+        const mailtoLink = document.getElementById('btn-open-mailto-client');
+        if (mailtoLink) {
+            mailtoLink.href = `mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(updatedBody)}`;
+        }
+    };
+
+    // Abrir em Janela Separada
+    document.getElementById('btn-open-separate-window').onclick = function() {
+        const textarea = document.getElementById('athlete-email-body-textarea');
+        const currentBody = textarea ? textarea.value : emailBody;
+        openStandaloneEmailWindow(a, emailSubject, currentBody);
+    };
+};
+
+// Abrir em Janela Popup do Navegador (Standalone Window)
+window.openStandaloneEmailWindow = function(a, subject, body) {
+    const popupWidth = 840;
+    const popupHeight = 780;
+    const left = Math.max(0, (window.screen.width - popupWidth) / 2);
+    const top = Math.max(0, (window.screen.height - popupHeight) / 2);
+
+    const win = window.open('', '_blank', `width=${popupWidth},height=${popupHeight},left=${left},top=${top},scrollbars=yes,resizable=yes`);
+    if (!win) {
+        alert('A janela popup foi bloqueada pelo navegador. Permita popups para este site.');
+        return;
+    }
+
+    const htmlContent = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>E-mail de Confirmação - ${escapeHtml(a.name)}</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0f1d; color: #f1f5f9; padding: 24px; margin: 0; }
+        .card { background: #0f172a; border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { margin-top: 0; color: #fff; font-size: 1.3rem; }
+        .row { display: flex; gap: 12px; margin-bottom: 14px; }
+        .field { flex: 1; }
+        label { display: block; font-size: 0.8rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; }
+        input { width: 100%; box-sizing: border-box; background: #060b18; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 8px 10px; color: #fff; font-size: 0.9rem; }
+        textarea { width: 100%; box-sizing: border-box; height: 380px; background: #060b18; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 12px; color: #fff; font-size: 0.9rem; line-height: 1.6; resize: vertical; }
+        .btn { padding: 9px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+        .btn-gold { background: #f59e0b; color: #000; }
+        .btn-sky { background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.5); color: #38bdf8; }
+        .btn-copy-mini { background: #1e293b; border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 0.8rem; padding: 6px 12px; cursor: pointer; border-radius: 6px; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; margin-bottom: 16px;">
+            <h2>✉️ E-mail de Confirmação - ${escapeHtml(a.name)}</h2>
+            <span style="font-size: 0.85rem; color: #94a3b8;">Inscrição #${a.id}</span>
+        </div>
+        <div class="row">
+            <div class="field">
+                <label>E-mail do Atleta:</label>
+                <input type="text" id="pop-email" value="${escapeHtml(a.email)}" readonly>
+                <button type="button" class="btn-copy-mini" onclick="navigator.clipboard.writeText(document.getElementById('pop-email').value); alert('E-mail copiado!');">📋 Copiar E-mail</button>
+            </div>
+            <div class="field">
+                <label>Assunto:</label>
+                <input type="text" id="pop-subject" value="${escapeHtml(subject)}" readonly>
+                <button type="button" class="btn-copy-mini" onclick="navigator.clipboard.writeText(document.getElementById('pop-subject').value); alert('Assunto copiado!');">📋 Copiar Assunto</button>
+            </div>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <label>Mensagem Formatada:</label>
+            <textarea id="pop-body">${escapeHtml(body)}</textarea>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-gold" onclick="navigator.clipboard.writeText(document.getElementById('pop-body').value); alert('✓ Mensagem completa copiada!');">📋 Copiar Mensagem Completa</button>
+            <a id="pop-mailto" href="mailto:${encodeURIComponent(a.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" class="btn btn-sky" target="_blank">✉️ Abrir no seu E-mail</a>
+            <button type="button" class="btn" style="background: rgba(255,255,255,0.1); color:#fff;" onclick="window.close()">Fechar Janela</button>
+        </div>
+    </div>
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(htmlContent);
+    win.document.close();
 };
 
 
