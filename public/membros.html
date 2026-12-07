@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Membro | Tubarões Cansados</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-abyss: #060b18;
+            --bg-card: rgba(15, 23, 42, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --gold: #f59e0b;
+            --gold-light: #fbbf24;
+            --sky: #38bdf8;
+            --emerald: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.18), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.1), transparent 45%),
+                        var(--bg-abyss);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background: rgba(6, 11, 24, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.15rem;
+        }
+
+        .header-brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            object-fit: cover;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-glass);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-nav:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        .btn-nav.danger {
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+        }
+
+        .page-hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: var(--gold-light);
+            padding: 5px 14px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+        }
+
+        .page-hero h1 {
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+
+        .page-hero h1 span { color: var(--gold-light); }
+
+        .page-hero p {
+            color: var(--text-muted);
+            max-width: 620px;
+            margin: 0 auto;
+            font-size: 0.98rem;
+        }
+
+        /* Auth Box */
+        .auth-card {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-tab {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+        }
+
+        .divider-or {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 1.25rem 0;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .divider-or::before, .divider-or::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-glass);
+        }
+
+        .btn-google-fallback {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #fff;
+            color: #1e293b;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-google-fallback:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.15);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(6, 11, 24, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--sky);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 96px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #000;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.45);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .alert-box {
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert-box.error {
+            display: block;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+
+        .alert-box.success {
+            display: block;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+        }
+
+        /* Profile Dashboard */
+        .profile-banner {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(2, 132, 199, 0.18));
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 20px;
+            padding: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .avatar-wrap {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            flex-shrink: 0;
+        }
+
+        .avatar-img {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--gold);
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--gold-light);
+        }
+
+        .avatar-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #000;
+            border: 2px solid #060b18;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .profile-summary h2 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .profile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+        }
+
+        .meta-pill.gold {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--gold-light);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .meta-pill.black-cap {
+            background: #000;
+            color: #fbbf24;
+            border: 1px solid #fbbf24;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .panel-title i {
+            color: var(--gold-light);
+            font-size: 1.3rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+
+        .hint-box {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: #bae6fd;
+            margin-top: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        /* Sports Checkboxes */
+        .sports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .sport-group-title {
+            grid-column: 1 / -1;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--sky);
+            margin-top: 6px;
+        }
+
+        .sport-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(6, 11, 24, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 11px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .sport-check:hover {
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .sport-check input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--gold);
+            cursor: pointer;
+        }
+
+        .sport-check.checked {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: var(--gold);
+            color: #fff;
+        }
+
+        /* Desafio Touca Preta */
+        .black-cap-card {
+            background: linear-gradient(145deg, rgba(10, 10, 14, 0.95), rgba(30, 41, 59, 0.85));
+            border: 2px solid rgba(245, 158, 11, 0.45);
+            border-radius: 18px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .black-cap-banner {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px dashed rgba(245, 158, 11, 0.5);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 1.25rem;
+            font-size: 0.93rem;
+            color: #fde68a;
+            line-height: 1.55;
+        }
+
+        .proof-upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.22);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            transition: border-color 0.2s;
+        }
+
+        .proof-upload-area:hover {
+            border-color: var(--gold);
+        }
+
+        .proof-preview {
+            margin-top: 12px;
+            max-width: 320px;
+            max-height: 240px;
+            border-radius: 10px;
+            border: 2px solid var(--gold);
+            object-fit: contain;
+        }
+
+        /* Tutubas do Mes Preview */
+        .tutubas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+
+        .tutuba-card {
+            background: rgba(6, 11, 24, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 1.25rem;
+        }
+
+        .sport-tag {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 3px 9px;
+            border-radius: 99px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            margin: 2px 3px 2px 0;
+        }
+
+        @media (max-width: 600px) {
+            .profile-banner { flex-direction: column; text-align: center; }
+            .profile-meta { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="header-brand">
+            <img src="/logodourada.jpg" alt="Tubarões Cansados">
+            <span>Tubarões Cansados</span>
+        </a>
+        <div class="header-actions">
+            <a href="/#tutubas-do-mes" class="btn-nav"><i class="ri-cake-2-line"></i> Tutubas do Mês</a>
+            <a href="/" class="btn-nav"><i class="ri-home-4-line"></i> Site Principal</a>
+            <button type="button" id="btn-logout" class="btn-nav danger" style="display: none;"><i class="ri-logout-box-r-line"></i> Sair</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-hero">
+            <div class="badge"><i class="ri-user-star-fill"></i> Comunidade Tubarões Cansados</div>
+            <h1>Área do <span>Membro Tutuba</span></h1>
+            <p>Crie seu perfil individual, registre seus esportes, conquistas, participação no Desafio Touca Preta e apareça nos Tutubas do Mês!</p>
+        </div>
+
+        <!-- 1. AUTH VIEW -->
+        <section id="auth-section" style="display: none;">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Entrar</button>
+                    <button type="button" class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Criar Conta</button>
+                </div>
+
+                <div id="auth-alert" class="alert-box"></div>
+
+                <!-- Google Sign-In Container -->
+                <div id="google-auth-wrapper" style="margin-bottom: 0.5rem;">
+                    <div id="google-btn-container" style="display: flex; justify-content: center;"></div>
+                    <button type="button" id="btn-google-fallback" class="btn-google-fallback" style="display: none;" onclick="handleGoogleFallbackClick()">
+                        <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.9C3.5 21.4 7.4 24 12 24z"/></svg>
+                        <span>Continuar com Google</span>
+                    </button>
+                </div>
+
+                <div class="divider-or">ou com usuário e senha</div>
+
+                <!-- Login Form -->
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-identifier">Usuário ou E-mail</label>
+                        <input type="text" id="login-identifier" class="form-control" placeholder="Digite seu usuário ou e-mail" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Senha</label>
+                        <input type="password" id="login-password" class="form-control" placeholder="Digite sua senha" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn-primary" id="btn-login-submit">
+                        <i class="ri-login-circle-line"></i> Entrar no Meu Perfil
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="reg-fullname">Nome Completo</label>
+                        <input type="text" id="reg-fullname" class="form-control" placeholder="Seu nome completo" required autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-username">Nome de Usuário (para acesso)</label>
+                        <input type="text" id="reg-username" class="form-control" placeholder="ex: joao.tutuba" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">E-mail</label>
+                        <input type="email" id="reg-email" class="form-control" placeholder="seu@email.com" required autocomplete="email">
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="reg-password">Senha (mín. 6 caracteres)</label>
+                            <input type="password" id="reg-password" class="form-control" placeholder="••••••" required minlength="6" autocomplete="new-password">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password-confirm">Confirmar Senha</label>
+                            <input type="password" id="reg-password-confirm" class="form-control" placeholder="••••••" required minlength="6" autocomplete="new-password">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="btn-reg-submit">
+                        <i class="ri-user-add-line"></i> Criar Minha Conta de Membro
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. PROFILE EDITOR VIEW -->
+        <section id="profile-section" style="display: none;">
+            <div class="profile-banner">
+                <div class="avatar-wrap">
+                    <div id="profile-avatar-display" class="avatar-img">🦈</div>
+                    <label for="avatar-file-input" class="avatar-upload-btn" title="Alterar foto de perfil">
+                        <i class="ri-camera-line"></i>
+                    </label>
+                    <input type="file" id="avatar-file-input" accept="image/*" style="display: none;">
+                </div>
+                <div class="profile-summary" style="flex: 1;">
+                    <h2 id="banner-fullname">Membro Tubarões Cansados</h2>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">
+                        <span id="banner-username">@usuario</span> • <span id="banner-email">email@exemplo.com</span>
+                    </div>
+                    <div class="profile-meta" id="banner-meta"></div>
+                </div>
+            </div>
+
+            <div id="profile-alert" class="alert-box"></div>
+
+            <form id="profile-form">
+                <!-- Dados Pessoais e Tempo no Grupo -->
+                <div class="panel-card">
+                    <div class="panel-title">
+                        <i class="ri-user-3-fill"></i>
+                        <span>1. Dados Pessoais & Ingresso nos Tubarões</span>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="prof-fullname">Nome Completo *</label>
+                            <input type="text" id="prof-fullname" class="form-control" required placeholder="Seu nome completo">
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-phone">Telefone / WhatsApp</label>
+                            <input type="tel" id="prof-phone" class="form-control" placeholder="(27) 99999-9999">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="prof-birth">Data de Nascimento</label>
+                            <input type="date" id="prof-birth" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-address">Endereço Completo</label>
+                            <input type="text" id="prof-address" class="form-control" placeholder="Rua, número, bairro, cidade/UF">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 0.5rem;">
+                        <label>Mês e Ano em que entrou nos Tubarões Cansados</label>
+                        <div class="grid-2">
+                            <select id="prof-joined-month" class="form-control">
+                                <option value="">Selecione o Mês...</option>
+                                <option value="1">Janeiro</option>
+                                <option value="2">Fevereiro</option>
+                                <option value="3">Março</option>
+                                <option value="4">Abril</option>
+                                <option value="5">Maio</option>
+                                <option value="6">Junho</option>
+                                <option value="7">Julho</option>
+                                <option value="8">Agosto</option>
+                                <option value="9">Setembro</option>
+                                <option value="10">Outubro</option>
+                                <option value="11">Novembro</option>
+                                <option value="12">Dezembro</option>
+                            </select>
+                            <select id="prof-joined-year" class="form-control">
+                                <option value="">Selecione o Ano...</option>
+                            </select>
+                        </div>
+                        <div class="hint-box">
+                            <i class="ri-whatsapp-fill" style="color: #34d399; font-size: 1.1rem; flex-shrink: 0;"></i>
+                            <span><strong>Recomendação:</strong> utilize como referência o mês e o ano em que você entrou no grupo do <strong>WhatsApp</strong> dos Tubarões Cansados.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Esportes Praticados -->
+                <div class="panel-card">
+                    <div class="panel-title">
+                        <i class="ri-run-fill"></i>
+                        <span>2. Esportes Praticados (além da Natação)</span>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        A natação em águas abertas já faz parte do nosso DNA! Marque abaixo os outros esportes que você também pratica:
+                    </p>
+
+                    <div class="sports-grid" id="sports-checkbox-grid">
+                        <div class="sport-group-title"><i class="ri-bike-line"></i> Ciclismo</div>
+                        <label class="sport-check">
+                            <input type="checkbox" name="sports" value="Ciclismo - Street">
+                            <span>Ciclismo - Street</span>
+                        </label>
+                        <label class="sport-check">
+                            <input type="checkbox" name="sports" value="Ciclismo - Mountain Bike">
+                            <span>Ciclismo - Mountain Bike</span>
+                        </label>
+                        <label class="sport-check">
+                            <input type="checkbox" name="sports" value="Ciclismo - Speed">
+                            <span>Ciclismo - Speed</span>
+                        </label>
+
+                        <div class="sport-group-title"><i class="ri-footprint-line"></i> Corrida</div>
+                        <label class="sport-check">
+                            <input type="checkbox" name="sports" value="Corrida de Rua">
+                            <span>Corrida de Rua</span>
+                        </label>
+                        <label class="sport-check">
+                            <input type="checkbox" name="sports" value="Corridas de Montanha">
+                            <span>Corridas de Montanha</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="prof-other-sports">Outros Esportes (complete se praticar algum outro esporte)</label>
+                        <input type="text" id="prof-other-sports" class="form-control" placeholder="Ex: Triatlo, Surf, Stand Up Paddle, Crossfit, Musculação...">
+                    </div>
+                </div>
+
+                <!-- Títulos Conquistados -->
+                <div class="panel-card">
+                    <div class="panel-title">
+                        <i class="ri-trophy-fill"></i>
+                        <span>3. Títulos e Conquistas</span>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="prof-titles">Coloque aqui os títulos, pódios ou grandes travessias que você já conquistou</label>
+                        <textarea id="prof-titles" class="form-control" placeholder="Ex: 1º Lugar Categoria - Travessia 10 Anos Tubarões; Travessia Vitória x Guarapari; 3º Lugar Geral Aquathlon..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Desafio Touca Preta -->
+                <div class="black-cap-card">
+                    <div class="panel-title" style="border-bottom-color: rgba(245, 158, 11, 0.25);">
+                        <i class="ri-award-fill"></i>
+                        <span>4. Desafio Touca Preta (10 km+)</span>
+                    </div>
+
+                    <div class="black-cap-banner">
+                        <strong>🖤 Como funciona o Desafio Touca Preta:</strong><br>
+                        Qualquer atleta participante do nosso grupo <strong>Tubarões Cansados</strong> que participar de uma prova oficial com percurso <strong>igual ou superior a 10 km</strong> será presenteado pelo grupo com uma <strong>Touca Preta personalizada</strong>!
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="prof-black-cap-event">Qual foi a prova oficial (10 km ou mais)?</label>
+                            <input type="text" id="prof-black-cap-event" class="form-control" placeholder="Ex: Travessia 14 Bis - 24 km / Desafio 10 km...">
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-black-cap-date">Data da Prova</label>
+                            <input type="date" id="prof-black-cap-date" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Foto do Comprovante de Participação</label>
+                        <div class="proof-upload-area">
+                            <input type="file" id="proof-file-input" accept="image/*" style="display: none;">
+                            <button type="button" class="btn-nav" onclick="document.getElementById('proof-file-input').click()" style="margin: 0 auto; background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: var(--gold-light);">
+                                <i class="ri-upload-cloud-2-line"></i> Selecionar Foto do Comprovante
+                            </button>
+                            <div id="proof-status-text" style="font-size: 0.84rem; color: var(--text-muted); margin-top: 8px;">
+                                Envie uma foto do certificado, resultado oficial ou foto da prova (JPG, PNG ou WEBP).
+                            </div>
+                            <div id="proof-preview-wrap" style="display: none; margin-top: 12px;">
+                                <img id="proof-preview-img" class="proof-preview" src="" alt="Comprovante Desafio Touca Preta">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="btn-save-profile" style="font-size: 1.08rem; padding: 15px 24px;">
+                    <i class="ri-save-3-line"></i> Salvar Dados do Meu Perfil
+                </button>
+            </form>
+        </section>
+
+        <!-- 3. TUTUBAS DO MÊS (PREVIEW NA PÁGINA DE MEMBROS) -->
+        <section style="margin-top: 3rem;">
+            <div class="panel-card">
+                <div class="panel-title">
+                    <i class="ri-cake-2-fill"></i>
+                    <span>Tutubas do Mês — Aniversariantes de <span id="tutubas-month-label" style="color: var(--gold-light);">...</span></span>
+                </div>
+                <div id="tutubas-list" class="tutubas-grid">
+                    <p style="color: var(--text-muted);">Carregando aniversariantes do mês...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let currentMember = null;
+        let googleClientId = null;
+
+        function populateYearSelect() {
+            const sel = document.getElementById('prof-joined-year');
+            const currentYear = new Date().getFullYear();
+            for (let y = currentYear; y >= 2015; y--) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                sel.appendChild(opt);
+            }
+        }
+
+        function maskPhoneInput(val) {
+            const d = String(val || '').replace(/\D/g, '').slice(0, 11);
+            if (d.length <= 2) return d;
+            if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+            if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+            return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+        }
+
+        document.getElementById('prof-phone').addEventListener('input', (e) => {
+            e.target.value = maskPhoneInput(e.target.value);
+        });
+
+        // Update checkbox visual state
+        document.querySelectorAll('#sports-checkbox-grid input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                cb.closest('.sport-check').classList.toggle('checked', cb.checked);
+            });
+        });
+
+        window.switchAuthTab = function(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('tab-login').classList.toggle('active', isLogin);
+            document.getElementById('tab-register').classList.toggle('active', !isLogin);
+            document.getElementById('login-form').style.display = isLogin ? 'block' : 'none';
+            document.getElementById('register-form').style.display = isLogin ? 'none' : 'block';
+            showAlert('auth-alert', '', '');
+        };
+
+        function showAlert(elId, type, msg) {
+            const el = document.getElementById(elId);
+            el.className = 'alert-box' + (type ? ' ' + type : '');
+            el.textContent = msg;
+            if (!msg) el.style.display = 'none';
+            else el.style.display = 'block';
+        }
+
+        async function initGoogleAuth() {
+            try {
+                const res = await fetch('/api/members/auth-config');
+                const data = await res.json();
+                googleClientId = data.googleClientId;
+                if (googleClientId) {
+                    const script = document.createElement('script');
+                    script.src = 'https://accounts.google.com/gsi/client';
+                    script.async = true;
+                    script.defer = true;
+                    script.onload = () => {
+                        if (window.google && window.google.accounts) {
+                            window.google.accounts.id.initialize({
+                                client_id: googleClientId,
+                                callback: handleGoogleCredentialResponse
+                            });
+                            window.google.accounts.id.renderButton(
+                                document.getElementById('google-btn-container'),
+                                { theme: 'outline', size: 'large', width: 320, text: 'continue_with', locale: 'pt-BR' }
+                            );
+                        }
+                    };
+                    document.head.appendChild(script);
+                } else {
+                    document.getElementById('btn-google-fallback').style.display = 'flex';
+                }
+            } catch (e) {
+                document.getElementById('btn-google-fallback').style.display = 'flex';
+            }
+        }
+
+        window.handleGoogleFallbackClick = function() {
+            showAlert('auth-alert', 'error', 'O login rápido com Google ainda está sendo ativado pelo administrador (GOOGLE_CLIENT_ID pendente). Por favor, use o cadastro com usuário e senha abaixo.');
+        };
+
+        async function handleGoogleCredentialResponse(response) {
+            try {
+                const res = await fetch('/api/members/google-auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ credential: response.credential })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert('auth-alert', 'error', data.error || 'Erro ao autenticar com Google.');
+                    return;
+                }
+                renderProfile(data.member);
+            } catch (err) {
+                showAlert('auth-alert', 'error', 'Falha de conexão ao autenticar com Google.');
+            }
+        }
+
+        // Login form
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login-submit');
+            btn.disabled = true;
+            showAlert('auth-alert', '', '');
+
+            try {
+                const res = await fetch('/api/members/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        login: document.getElementById('login-identifier').value,
+                        password: document.getElementById('login-password').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert('auth-alert', 'error', data.error || 'Erro ao fazer login.');
+                    return;
+                }
+                renderProfile(data.member);
+            } catch (err) {
+                showAlert('auth-alert', 'error', 'Erro de conexão com o servidor.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Register form
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pw = document.getElementById('reg-password').value;
+            const pwConf = document.getElementById('reg-password-confirm').value;
+            if (pw !== pwConf) {
+                showAlert('auth-alert', 'error', 'As senhas não conferem.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-reg-submit');
+            btn.disabled = true;
+            showAlert('auth-alert', '', '');
+
+            try {
+                const res = await fetch('/api/members/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: document.getElementById('reg-fullname').value,
+                        username: document.getElementById('reg-username').value,
+                        email: document.getElementById('reg-email').value,
+                        password: pw
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert('auth-alert', 'error', data.error || 'Erro ao criar conta.');
+                    return;
+                }
+                renderProfile(data.member);
+                showAlert('profile-alert', 'success', 'Conta criada! Agora complete seu perfil abaixo e clique em Salvar.');
+            } catch (err) {
+                showAlert('auth-alert', 'error', 'Erro de conexão com o servidor.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        function renderProfile(member) {
+            currentMember = member;
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('profile-section').style.display = 'block';
+            document.getElementById('btn-logout').style.display = 'inline-flex';
+
+            // Banner
+            document.getElementById('banner-fullname').textContent = member.full_name || 'Membro Tubarões Cansados';
+            document.getElementById('banner-username').textContent = '@' + (member.username || 'membro');
+            document.getElementById('banner-email').textContent = member.email || '';
+
+            const avatarEl = document.getElementById('profile-avatar-display');
+            if (member.avatar_url) {
+                avatarEl.innerHTML = `<img src="${member.avatar_url}" alt="Avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+            } else {
+                const initial = (member.full_name || 'T').trim().charAt(0).toUpperCase();
+                avatarEl.textContent = initial;
+            }
+
+            // Meta pills
+            const metaWrap = document.getElementById('banner-meta');
+            metaWrap.innerHTML = '';
+            if (member.joined_year && member.joined_month) {
+                const now = new Date();
+                let totalM = (now.getFullYear() - member.joined_year) * 12 + ((now.getMonth() + 1) - member.joined_month);
+                if (totalM < 0) totalM = 0;
+                const y = Math.floor(totalM / 12);
+                const m = totalM % 12;
+                const parts = [];
+                if (y > 0) parts.push(`${y} ${y === 1 ? 'ano' : 'anos'}`);
+                if (m > 0 || y === 0) parts.push(`${m} ${m === 1 ? 'mês' : 'meses'}`);
+                metaWrap.innerHTML += `<span class="meta-pill gold">🦈 ${parts.join(' e ')} nos Tubarões</span>`;
+            }
+            if (member.black_cap_event && member.black_cap_proof) {
+                metaWrap.innerHTML += `<span class="meta-pill black-cap">🖤 Desafio Touca Preta</span>`;
+            }
+
+            // Form inputs
+            document.getElementById('prof-fullname').value = member.full_name || '';
+            document.getElementById('prof-phone').value = member.phone || '';
+            document.getElementById('prof-birth').value = member.birth_date || '';
+            document.getElementById('prof-address').value = member.address || '';
+            document.getElementById('prof-joined-month').value = member.joined_month || '';
+            document.getElementById('prof-joined-year').value = member.joined_year || '';
+            document.getElementById('prof-other-sports').value = member.other_sports || '';
+            document.getElementById('prof-titles').value = member.titles || '';
+            document.getElementById('prof-black-cap-event').value = member.black_cap_event || '';
+            document.getElementById('prof-black-cap-date').value = member.black_cap_date || '';
+
+            const sportsSet = new Set(member.sports || []);
+            document.querySelectorAll('#sports-checkbox-grid input[type="checkbox"]').forEach(cb => {
+                cb.checked = sportsSet.has(cb.value);
+                cb.closest('.sport-check').classList.toggle('checked', cb.checked);
+            });
+
+            if (member.black_cap_proof) {
+                document.getElementById('proof-preview-img').src = member.black_cap_proof;
+                document.getElementById('proof-preview-wrap').style.display = 'block';
+                document.getElementById('proof-status-text').textContent = 'Comprovante enviado e salvo no seu perfil.';
+            } else {
+                document.getElementById('proof-preview-wrap').style.display = 'none';
+            }
+        }
+
+        // Save Profile
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-profile');
+            btn.disabled = true;
+            showAlert('profile-alert', '', '');
+
+            const selectedSports = [];
+            document.querySelectorAll('#sports-checkbox-grid input[type="checkbox"]:checked').forEach(cb => {
+                selectedSports.push(cb.value);
+            });
+
+            try {
+                const res = await fetch('/api/members/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        full_name: document.getElementById('prof-fullname').value,
+                        phone: document.getElementById('prof-phone').value,
+                        birth_date: document.getElementById('prof-birth').value,
+                        address: document.getElementById('prof-address').value,
+                        joined_month: document.getElementById('prof-joined-month').value || null,
+                        joined_year: document.getElementById('prof-joined-year').value || null,
+                        sports: selectedSports,
+                        other_sports: document.getElementById('prof-other-sports').value,
+                        titles: document.getElementById('prof-titles').value,
+                        black_cap_event: document.getElementById('prof-black-cap-event').value,
+                        black_cap_date: document.getElementById('prof-black-cap-date').value
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert('profile-alert', 'error', data.error || 'Erro ao salvar perfil.');
+                    return;
+                }
+                renderProfile(data.member);
+                showAlert('profile-alert', 'success', '✓ Perfil atualizado com sucesso!');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                loadTutubasDoMes();
+            } catch (err) {
+                showAlert('profile-alert', 'error', 'Erro de conexão ao salvar.');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Upload Black Cap Proof
+        document.getElementById('proof-file-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById('proof-status-text');
+            statusEl.textContent = 'Enviando comprovante...';
+
+            const fd = new FormData();
+            fd.append('proof', file);
+
+            try {
+                const res = await fetch('/api/members/black-cap-proof', {
+                    method: 'POST',
+                    body: fd
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    statusEl.textContent = data.error || 'Erro no envio do arquivo.';
+                    return;
+                }
+                document.getElementById('proof-preview-img').src = data.black_cap_proof;
+                document.getElementById('proof-preview-wrap').style.display = 'block';
+                statusEl.textContent = '✓ Foto do comprovante enviada com sucesso!';
+                if (currentMember) {
+                    currentMember.black_cap_proof = data.black_cap_proof;
+                    renderProfile(currentMember);
+                }
+            } catch (err) {
+                statusEl.textContent = 'Falha ao enviar arquivo.';
+            }
+        });
+
+        // Upload Avatar
+        document.getElementById('avatar-file-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const fd = new FormData();
+            fd.append('avatar', file);
+            try {
+                const res = await fetch('/api/members/avatar', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (res.ok && data.avatar_url && currentMember) {
+                    currentMember.avatar_url = data.avatar_url;
+                    renderProfile(currentMember);
+                    loadTutubasDoMes();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        // Logout
+        document.getElementById('btn-logout').addEventListener('click', async () => {
+            await fetch('/api/members/logout', { method: 'POST' });
+            currentMember = null;
+            document.getElementById('profile-section').style.display = 'none';
+            document.getElementById('auth-section').style.display = 'block';
+            document.getElementById('btn-logout').style.display = 'none';
+        });
+
+        function esc(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        async function loadTutubasDoMes() {
+            const listEl = document.getElementById('tutubas-list');
+            try {
+                const res = await fetch('/api/public/tutubas-do-mes');
+                const data = await res.json();
+                document.getElementById('tutubas-month-label').textContent = `${data.month_name} ${data.year}`;
+
+                if (!data.birthdays || data.birthdays.length === 0) {
+                    listEl.innerHTML = `<p style="color: var(--text-muted); grid-column: 1 / -1;">Ainda não há aniversariantes cadastrados para ${esc(data.month_name)}. Preencha sua data de nascimento no perfil!</p>`;
+                    return;
+                }
+
+                listEl.innerHTML = data.birthdays.map(b => {
+                    const sportsList = ['Natação', ...(b.sports || [])];
+                    if (b.other_sports) sportsList.push(b.other_sports);
+                    const initial = esc(b.full_name.trim().charAt(0).toUpperCase());
+                    const avatar = b.avatar_url
+                        ? `<img src="${esc(b.avatar_url)}" alt="${esc(b.full_name)}" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">`
+                        : `<div style="width:46px;height:46px;border-radius:50%;background:rgba(245,158,11,0.2);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-light);">${initial}</div>`;
+
+                    return `
+                        <div class="tutuba-card">
+                            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                                ${avatar}
+                                <div>
+                                    <div style="font-weight:800;font-size:1.05rem;color:#fff;">${esc(b.full_name)}</div>
+                                    <div style="font-size:0.82rem;color:var(--gold-light);font-weight:700;">
+                                        🎂 Dia ${b.birthday_day} ${b.age ? `• ${b.age} anos` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            ${b.time_in_group ? `<div style="font-size:0.84rem;color:#cbd5e1;margin-bottom:8px;">🦈 <strong>${esc(b.time_in_group.label)}</strong> nos Tubarões</div>` : ''}
+                            ${b.has_black_cap ? `<div style="font-size:0.78rem;color:#fbbf24;font-weight:700;margin-bottom:8px;">🖤 Desafio Touca Preta 10km+</div>` : ''}
+                            <div>
+                                ${sportsList.map(s => `<span class="sport-tag">${esc(s)}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                listEl.innerHTML = '<p style="color: var(--text-muted);">Não foi possível carregar os aniversariantes.</p>';
+            }
+        }
+
+        // Boot
+        (async () => {
+            populateYearSelect();
+            initGoogleAuth();
+            loadTutubasDoMes();
+            try {
+                const res = await fetch('/api/members/me');
+                const data = await res.json();
+                if (data.authenticated && data.member) {
+                    renderProfile(data.member);
+                } else {
+                    document.getElementById('auth-section').style.display = 'block';
+                }
+            } catch (e) {
+                document.getElementById('auth-section').style.display = 'block';
+            }
+        })();
+    </script>
+</body>
+</html>

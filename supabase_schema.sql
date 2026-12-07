@@ -229,3 +229,28 @@ CREATE TABLE IF NOT EXISTS public.sponsors (
     amount NUMERIC(10, 2) NOT NULL,
     date TEXT NOT NULL
 );
+
+-- 10. Membros (Perfis Individuais dos Tubarões Cansados)
+CREATE TABLE IF NOT EXISTS public.members (
+    id BIGSERIAL PRIMARY KEY,
+    username TEXT UNIQUE,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT,
+    google_id TEXT UNIQUE,
+    auth_provider TEXT NOT NULL DEFAULT 'local',
+    full_name TEXT NOT NULL DEFAULT '',
+    address TEXT DEFAULT '',
+    phone TEXT DEFAULT '',
+    birth_date TEXT DEFAULT '',
+    joined_month INTEGER,
+    joined_year INTEGER,
+    sports TEXT DEFAULT '[]',
+    other_sports TEXT DEFAULT '',
+    titles TEXT DEFAULT '',
+    black_cap_event TEXT DEFAULT '',
+    black_cap_date TEXT DEFAULT '',
+    black_cap_proof TEXT DEFAULT '',
+    avatar_url TEXT DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

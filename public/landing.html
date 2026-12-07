@@ -108,7 +108,8 @@
                 <a href="#historia">História</a>
                 <a href="#treinos">Treinos</a>
                 <a href="#invasao-vix" style="color: #fbbf24; font-weight: 700;">Invasão VIX 🌊</a>
-                <a href="#evento">Galeria 10 Anos</a>
+                <a href="#tutubas-do-mes">Tutubas do Mês 🎂</a>
+                <a href="/membros" style="color: #38bdf8; font-weight: 700;">Área do Membro</a>
                 <a href="#contato">Contato</a>
                 <a href="/inscricao" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; padding: 8px 22px; border-radius: 99px; font-weight: 800; text-decoration: none; margin-left: 10px; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">Inscreva-se</a>
             </nav>
@@ -121,6 +122,8 @@
             <a href="#historia" class="mobile-link">História</a>
             <a href="#treinos" class="mobile-link">Treinos</a>
             <a href="#invasao-vix" class="mobile-link" style="color: #fbbf24; font-weight: 800;">🦈 Evento - Invasão VIX</a>
+            <a href="#tutubas-do-mes" class="mobile-link">🎂 Tutubas do Mês</a>
+            <a href="/membros" class="mobile-link" style="color: #fbbf24; font-weight: 700;">👤 Área do Membro</a>
             <a href="#evento" class="mobile-link">Galeria 10 Anos</a>
             <a href="#contato" class="mobile-link">Contato</a>
             <a href="/inscricao" class="mobile-link" style="color: #38bdf8; font-weight: 800; cursor: pointer;">🏊 Inscreva-se na Prova</a>
@@ -514,6 +517,32 @@
         </div>
     </section>
 
+    <!-- ── TUTUBAS DO MÊS (ANIVERSARIANTES) ───────────────────── -->
+    <section class="section" id="tutubas-do-mes" style="background: linear-gradient(180deg, #071022 0%, #0a1628 100%); border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">🎂 Aniversariantes de <span id="landing-tutubas-month">...</span></span>
+                <h2 class="section-title">Tutubas do <span class="gold">Mês</span></h2>
+                <p style="color: rgba(255,255,255,0.75); max-width: 650px; margin: 12px auto 0; font-size: 1rem;">
+                    Celebrando a vida dos nossos atletas que fazem aniversário neste mês! Veja a idade, o tempo de casa nos Tubarões e os esportes que cada um pratica.
+                </p>
+            </div>
+
+            <div id="landing-tutubas-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin-top: 2rem;">
+                <div style="grid-column: 1 / -1; text-align: center; color: #94a3b8; padding: 2rem;">
+                    Carregando os Tutubas aniversariantes do mês...
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 2.5rem;">
+                <a href="/membros" style="display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; padding: 14px 30px; border-radius: 99px; font-weight: 800; font-size: 1rem; text-decoration: none; box-shadow: 0 8px 25px rgba(2, 132, 199, 0.35); border: 1px solid rgba(56, 189, 248, 0.5);">
+                    <i class="ri-user-add-line" style="font-size: 1.2rem;"></i>
+                    <span>Criar ou Acessar Meu Perfil de Membro</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
     <!-- ── CONTATO ─────────────────────────────────────────────── -->
 
     <section class="section section-dark" id="contato">
@@ -707,6 +736,69 @@
                 tabs.appendChild(btn);
             });
             showTier(tiers[0],tabs.querySelector('.sp-tab-btn'));
+        })();
+        // Tutubas do Mês loader
+        (async function loadLandingTutubas() {
+            const grid = document.getElementById('landing-tutubas-grid');
+            const monthEl = document.getElementById('landing-tutubas-month');
+            if (!grid) return;
+
+            const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+            try {
+                const res = await fetch('/api/public/tutubas-do-mes');
+                const data = await res.json();
+                if (monthEl) monthEl.textContent = `${data.month_name} ${data.year}`;
+
+                if (!data.birthdays || data.birthdays.length === 0) {
+                    grid.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px; padding: 2.25rem 1.5rem; color: #cbd5e1;">
+                            <div style="font-size: 2rem; margin-bottom: 8px;">🎂🦈</div>
+                            <p style="margin: 0; font-size: 1.02rem;">Ainda não temos aniversariantes cadastrados para <strong>${esc(data.month_name)}</strong>.</p>
+                            <p style="margin: 8px 0 0; font-size: 0.9rem; color: #94a3b8;">Faz aniversário este mês? Cadastre seu perfil na Área do Membro para aparecer aqui!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = data.birthdays.map(b => {
+                    const sportsList = ['Natação', ...(b.sports || [])];
+                    if (b.other_sports) sportsList.push(b.other_sports);
+                    const initial = esc(b.full_name.trim().charAt(0).toUpperCase());
+                    const avatar = b.avatar_url
+                        ? `<img src="${esc(b.avatar_url)}" alt="${esc(b.full_name)}" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; flex-shrink: 0;">`
+                        : `<div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(245, 158, 11, 0.2); border: 2px solid #fbbf24; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.3rem; color: #fbbf24; flex-shrink: 0;">${initial}</div>`;
+
+                    return `
+                        <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 1.35rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 10px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                ${avatar}
+                                <div>
+                                    <div style="font-weight: 800; font-size: 1.08rem; color: #fff;">${esc(b.full_name)}</div>
+                                    <div style="font-size: 0.85rem; color: #fbbf24; font-weight: 700; margin-top: 2px;">
+                                        🎂 Dia ${b.birthday_day} ${b.age ? `• ${b.age} anos` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            ${b.time_in_group ? `
+                                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; padding: 7px 10px; font-size: 0.85rem; color: #fde68a;">
+                                    🦈 <strong>${esc(b.time_in_group.label)}</strong> nos Tubarões Cansados
+                                </div>
+                            ` : ''}
+                            ${b.has_black_cap ? `
+                                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #fbbf24; font-weight: 800; background: #000; border: 1px solid #fbbf24; border-radius: 99px; padding: 3px 10px; align-self: flex-start;">
+                                    🖤 Desafio Touca Preta 10 km+
+                                </div>
+                            ` : ''}
+                            <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px;">
+                                ${sportsList.map(s => `<span style="background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 10px; border-radius: 99px; font-size: 0.76rem; font-weight: 700;">${esc(s)}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #94a3b8;">Não foi possível carregar os aniversariantes no momento.</div>';
+            }
         })();
     </script>
 </body>

@@ -109,6 +109,39 @@ app.get('/conhecer-produtos', (req, res) => {
     res.sendFile('produtos.html', { root: path.join(__dirname, 'public') });
 });
 
+app.get('/membros', (req, res) => {
+    res.sendFile('membros.html', { root: path.join(__dirname, 'public') });
+});
+
+app.get('/perfil', (req, res) => {
+    res.redirect('/membros');
+});
+
+// Uploads persistentes de membros (Comprovante Touca Preta e Avatar)
+const membersUploadDir = path.join(baseSessionDir, 'uploads', 'members');
+if (!fs.existsSync(membersUploadDir)) fs.mkdirSync(membersUploadDir, { recursive: true });
+app.use('/uploads/members', express.static(membersUploadDir));
+
+const memberStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, membersUploadDir),
+    filename: (req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+        const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext) ? ext : '.jpg';
+        cb(null, `member-${req.session.memberId || 'anon'}-${Date.now()}${safeExt}`);
+    }
+});
+const memberUpload = multer({
+    storage: memberStorage,
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        if (/^image\/(jpeg|png|webp|gif)$/i.test(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(new Error('Envie apenas arquivos de imagem (JPG, PNG, WEBP ou GIF).'));
+        }
+    }
+});
+
 
 
 // ─── Public static assets (CSS, JS, images) ──────────────────────────────────
@@ -2162,6 +2195,406 @@ app.post('/api/online_orders/:id/reject', requireAuth, (req, res) => {
     db.run("UPDATE online_orders SET status = 'Rejeitado' WHERE id = ?", [req.params.id], function(err) {
         if (err) return res.status(500).json({ error: err.message });
         res.json({ success: true });
+    });
+});
+
+// ─── Área de Membros & Tutubas do Mês ─────────────────────────────────────────
+
+function requireMemberAuth(req, res, next) {
+    if (req.session && req.session.memberId) {
+        return next();
+    }
+    return res.status(401).json({ error: 'Sessão expirada ou não autenticado. Faça login novamente.' });
+}
+
+function sanitizeMember(row) {
+    if (!row) return null;
+    let parsedSports = [];
+    try {
+        parsedSports = row.sports ? (typeof row.sports === 'string' ? JSON.parse(row.sports) : row.sports) : [];
+        if (!Array.isArray(parsedSports)) parsedSports = [];
+    } catch (e) {
+        parsedSports = [];
+    }
+    return {
+        id: row.id,
+        username: row.username,
+        email: row.email,
+        auth_provider: row.auth_provider,
+        full_name: row.full_name || '',
+        address: row.address || '',
+        phone: row.phone || '',
+        birth_date: row.birth_date || '',
+        joined_month: row.joined_month ? parseInt(row.joined_month, 10) : null,
+        joined_year: row.joined_year ? parseInt(row.joined_year, 10) : null,
+        sports: parsedSports,
+        other_sports: row.other_sports || '',
+        titles: row.titles || '',
+        black_cap_event: row.black_cap_event || '',
+        black_cap_date: row.black_cap_date || '',
+        black_cap_proof: row.black_cap_proof || '',
+        avatar_url: row.avatar_url || '',
+        created_at: row.created_at
+    };
+}
+
+function getBrazilDateParts() {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(now);
+    const map = {};
+    parts.forEach(p => { map[p.type] = p.value; });
+    return {
+        year: parseInt(map.year, 10),
+        month: parseInt(map.month, 10),
+        day: parseInt(map.day, 10)
+    };
+}
+
+app.get('/api/members/auth-config', (req, res) => {
+    res.json({
+        googleClientId: process.env.GOOGLE_CLIENT_ID || null
+    });
+});
+
+app.get('/api/members/me', (req, res) => {
+    if (!req.session || !req.session.memberId) {
+        return res.json({ authenticated: false });
+    }
+    db.get("SELECT * FROM members WHERE id = ?", [req.session.memberId], (err, row) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (!row) {
+            delete req.session.memberId;
+            return res.json({ authenticated: false });
+        }
+        res.json({ authenticated: true, member: sanitizeMember(row) });
+    });
+});
+
+app.post('/api/members/register', (req, res) => {
+    const { username, email, password, full_name } = req.body;
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanUser = String(username || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    const cleanName = String(full_name || '').trim();
+
+    if (!cleanName) return res.status(400).json({ error: 'Informe seu nome completo.' });
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return res.status(400).json({ error: 'Informe um endereço de e-mail válido.' });
+    }
+    if (!cleanUser || cleanUser.length < 3) {
+        return res.status(400).json({ error: 'O usuário deve ter pelo menos 3 caracteres (letras, números, . _ -).' });
+    }
+    if (!password || String(password).length < 6) {
+        return res.status(400).json({ error: 'A senha deve ter no mínimo 6 caracteres.' });
+    }
+
+    db.get("SELECT id, email, username FROM members WHERE LOWER(email) = ? OR LOWER(username) = ?", [cleanEmail, cleanUser], (err, existing) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (existing) {
+            if (existing.email && existing.email.toLowerCase() === cleanEmail) {
+                return res.status(409).json({ error: 'Já existe uma conta cadastrada com este e-mail.' });
+            }
+            return res.status(409).json({ error: 'Este nome de usuário já está em uso. Escolha outro.' });
+        }
+
+        const hash = bcrypt.hashSync(String(password), 10);
+        db.run(
+            "INSERT INTO members (username, email, password_hash, auth_provider, full_name) VALUES (?, ?, ?, 'local', ?)",
+            [cleanUser, cleanEmail, hash, cleanName],
+            function(insertErr) {
+                if (insertErr) return res.status(500).json({ error: insertErr.message });
+                const newId = this.lastID;
+                req.session.memberId = newId;
+                db.get("SELECT * FROM members WHERE id = ?", [newId], (err2, created) => {
+                    if (err2) return res.status(500).json({ error: err2.message });
+                    res.json({ success: true, member: sanitizeMember(created) });
+                });
+            }
+        );
+    });
+});
+
+app.post('/api/members/login', (req, res) => {
+    const { login, password } = req.body;
+    const cleanLogin = String(login || '').trim().toLowerCase();
+    if (!cleanLogin || !password) {
+        return res.status(400).json({ error: 'Informe seu usuário (ou e-mail) e senha.' });
+    }
+
+    db.get("SELECT * FROM members WHERE LOWER(username) = ? OR LOWER(email) = ?", [cleanLogin, cleanLogin], (err, member) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (!member) {
+            return res.status(401).json({ error: 'Usuário ou senha incorretos.' });
+        }
+        if (!member.password_hash) {
+            return res.status(401).json({ error: 'Esta conta foi criada via Google. Clique em "Continuar com Google" para entrar.' });
+        }
+
+        const valid = bcrypt.compareSync(String(password), member.password_hash);
+        if (!valid) {
+            return res.status(401).json({ error: 'Usuário ou senha incorretos.' });
+        }
+
+        req.session.memberId = member.id;
+        res.json({ success: true, member: sanitizeMember(member) });
+    });
+});
+
+app.post('/api/members/google-auth', async (req, res) => {
+    const { credential } = req.body;
+    const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+    if (!expectedClientId) {
+        return res.status(503).json({ error: 'Autenticação via Google não está configurada no servidor.' });
+    }
+    if (!credential) {
+        return res.status(400).json({ error: 'Token do Google não recebido.' });
+    }
+
+    try {
+        const https = require('https');
+        const tokenInfo = await new Promise((resolve, reject) => {
+            https.get(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`, (resp) => {
+                let data = '';
+                resp.on('data', chunk => { data += chunk; });
+                resp.on('end', () => {
+                    try { resolve(JSON.parse(data)); } catch (e) { reject(e); }
+                });
+            }).on('error', reject);
+        });
+
+        if (tokenInfo.error || tokenInfo.aud !== expectedClientId || tokenInfo.email_verified !== 'true') {
+            return res.status(401).json({ error: 'Token do Google inválido ou expirado.' });
+        }
+
+        const googleId = String(tokenInfo.sub);
+        const email = String(tokenInfo.email).toLowerCase();
+        const name = String(tokenInfo.name || email.split('@')[0]);
+        const picture = tokenInfo.picture || '';
+
+        db.get("SELECT * FROM members WHERE google_id = ? OR LOWER(email) = ?", [googleId, email], (err, existing) => {
+            if (err) return res.status(500).json({ error: err.message });
+
+            if (existing) {
+                const newProvider = existing.password_hash ? 'both' : 'google';
+                db.run(
+                    "UPDATE members SET google_id = COALESCE(google_id, ?), auth_provider = ?, avatar_url = CASE WHEN avatar_url = '' OR avatar_url IS NULL THEN ? ELSE avatar_url END, updated_at = datetime('now', 'localtime') WHERE id = ?",
+                    [googleId, newProvider, picture, existing.id],
+                    (updErr) => {
+                        if (updErr) return res.status(500).json({ error: updErr.message });
+                        req.session.memberId = existing.id;
+                        db.get("SELECT * FROM members WHERE id = ?", [existing.id], (e2, updated) => {
+                            if (e2) return res.status(500).json({ error: e2.message });
+                            res.json({ success: true, member: sanitizeMember(updated) });
+                        });
+                    }
+                );
+            } else {
+                const baseUsername = email.split('@')[0].replace(/[^a-z0-9._-]/g, '') || 'tutuba';
+                const uniqueUsername = `${baseUsername}_${Date.now().toString().slice(-4)}`;
+                db.run(
+                    "INSERT INTO members (username, email, google_id, auth_provider, full_name, avatar_url) VALUES (?, ?, ?, 'google', ?, ?)",
+                    [uniqueUsername, email, googleId, name, picture],
+                    function(insErr) {
+                        if (insErr) return res.status(500).json({ error: insErr.message });
+                        const newId = this.lastID;
+                        req.session.memberId = newId;
+                        db.get("SELECT * FROM members WHERE id = ?", [newId], (e2, created) => {
+                            if (e2) return res.status(500).json({ error: e2.message });
+                            res.json({ success: true, member: sanitizeMember(created) });
+                        });
+                    }
+                );
+            }
+        });
+    } catch (err) {
+        console.error('Erro no Google Auth:', err);
+        res.status(500).json({ error: 'Falha ao validar login com o Google.' });
+    }
+});
+
+app.post('/api/members/logout', (req, res) => {
+    if (req.session) {
+        delete req.session.memberId;
+    }
+    res.json({ success: true });
+});
+
+app.put('/api/members/profile', requireMemberAuth, (req, res) => {
+    const {
+        full_name,
+        address,
+        phone,
+        birth_date,
+        joined_month,
+        joined_year,
+        sports,
+        other_sports,
+        titles,
+        black_cap_event,
+        black_cap_date
+    } = req.body;
+
+    if (!full_name || !String(full_name).trim()) {
+        return res.status(400).json({ error: 'O nome completo é obrigatório.' });
+    }
+
+    const sportsArr = Array.isArray(sports) ? sports.map(s => String(s).trim()).filter(Boolean) : [];
+    const sportsJson = JSON.stringify(sportsArr);
+    const cleanJoinedMonth = joined_month ? parseInt(joined_month, 10) : null;
+    const cleanJoinedYear = joined_year ? parseInt(joined_year, 10) : null;
+
+    db.run(
+        `UPDATE members SET
+            full_name = ?,
+            address = ?,
+            phone = ?,
+            birth_date = ?,
+            joined_month = ?,
+            joined_year = ?,
+            sports = ?,
+            other_sports = ?,
+            titles = ?,
+            black_cap_event = ?,
+            black_cap_date = ?,
+            updated_at = datetime('now', 'localtime')
+        WHERE id = ?`,
+        [
+            String(full_name).trim(),
+            String(address || '').trim(),
+            String(phone || '').trim(),
+            String(birth_date || '').trim(),
+            (cleanJoinedMonth >= 1 && cleanJoinedMonth <= 12) ? cleanJoinedMonth : null,
+            (cleanJoinedYear >= 2010 && cleanJoinedYear <= 2100) ? cleanJoinedYear : null,
+            sportsJson,
+            String(other_sports || '').trim(),
+            String(titles || '').trim(),
+            String(black_cap_event || '').trim(),
+            String(black_cap_date || '').trim(),
+            req.session.memberId
+        ],
+        function(err) {
+            if (err) return res.status(500).json({ error: err.message });
+            db.get("SELECT * FROM members WHERE id = ?", [req.session.memberId], (err2, updated) => {
+                if (err2) return res.status(500).json({ error: err2.message });
+                res.json({ success: true, member: sanitizeMember(updated) });
+            });
+        }
+    );
+});
+
+app.post('/api/members/black-cap-proof', requireMemberAuth, (req, res) => {
+    memberUpload.single('proof')(req, res, (err) => {
+        if (err) return res.status(400).json({ error: err.message });
+        if (!req.file) return res.status(400).json({ error: 'Nenhum arquivo de imagem enviado.' });
+
+        const fileUrl = `/uploads/members/${req.file.filename}`;
+        db.run(
+            "UPDATE members SET black_cap_proof = ?, updated_at = datetime('now', 'localtime') WHERE id = ?",
+            [fileUrl, req.session.memberId],
+            function(dbErr) {
+                if (dbErr) return res.status(500).json({ error: dbErr.message });
+                res.json({ success: true, black_cap_proof: fileUrl });
+            }
+        );
+    });
+});
+
+app.post('/api/members/avatar', requireMemberAuth, (req, res) => {
+    memberUpload.single('avatar')(req, res, (err) => {
+        if (err) return res.status(400).json({ error: err.message });
+        if (!req.file) return res.status(400).json({ error: 'Nenhuma imagem enviada.' });
+
+        const fileUrl = `/uploads/members/${req.file.filename}`;
+        db.run(
+            "UPDATE members SET avatar_url = ?, updated_at = datetime('now', 'localtime') WHERE id = ?",
+            [fileUrl, req.session.memberId],
+            function(dbErr) {
+                if (dbErr) return res.status(500).json({ error: dbErr.message });
+                res.json({ success: true, avatar_url: fileUrl });
+            }
+        );
+    });
+});
+
+// Public endpoint: Tutubas do Mês (aniversariantes do mês atual)
+app.get('/api/public/tutubas-do-mes', (req, res) => {
+    const today = getBrazilDateParts();
+    const monthNames = [
+        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+
+    db.all("SELECT id, full_name, birth_date, joined_month, joined_year, sports, other_sports, titles, black_cap_event, black_cap_proof, avatar_url FROM members", [], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+
+        const birthdays = [];
+        (rows || []).forEach(m => {
+            if (!m.birth_date || !m.full_name) return;
+            const match = String(m.birth_date).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!match) return;
+
+            const bYear = parseInt(match[1], 10);
+            const bMonth = parseInt(match[2], 10);
+            const bDay = parseInt(match[3], 10);
+
+            if (bMonth !== today.month) return;
+
+            const age = today.year - bYear;
+
+            // Tempo no grupo em anos e meses
+            let timeInGroup = null;
+            if (m.joined_year && m.joined_month) {
+                let totalMonths = (today.year - parseInt(m.joined_year, 10)) * 12 + (today.month - parseInt(m.joined_month, 10));
+                if (totalMonths < 0) totalMonths = 0;
+                const yrs = Math.floor(totalMonths / 12);
+                const mos = totalMonths % 12;
+
+                const parts = [];
+                if (yrs > 0) parts.push(`${yrs} ${yrs === 1 ? 'ano' : 'anos'}`);
+                if (mos > 0 || yrs === 0) parts.push(`${mos} ${mos === 1 ? 'mês' : 'meses'}`);
+                timeInGroup = {
+                    years: yrs,
+                    months: mos,
+                    label: parts.join(' e ')
+                };
+            }
+
+            let parsedSports = [];
+            try {
+                parsedSports = m.sports ? (typeof m.sports === 'string' ? JSON.parse(m.sports) : m.sports) : [];
+                if (!Array.isArray(parsedSports)) parsedSports = [];
+            } catch (e) {
+                parsedSports = [];
+            }
+
+            birthdays.push({
+                id: m.id,
+                full_name: m.full_name,
+                avatar_url: m.avatar_url || '',
+                birthday_day: bDay,
+                birthday_month: bMonth,
+                age: age > 0 && age < 120 ? age : null,
+                time_in_group: timeInGroup,
+                sports: parsedSports,
+                other_sports: m.other_sports || '',
+                titles: m.titles || '',
+                has_black_cap: Boolean(m.black_cap_event && m.black_cap_proof)
+            });
+        });
+
+        birthdays.sort((a, b) => a.birthday_day - b.birthday_day);
+
+        res.json({
+            month: today.month,
+            month_name: monthNames[today.month - 1],
+            year: today.year,
+            total_members: (rows || []).length,
+            birthdays
+        });
     });
 });
 process.on('uncaughtException',  (err)    => console.error('[CRASH] uncaughtException:', err));

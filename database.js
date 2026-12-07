@@ -143,11 +143,36 @@ if (connectionString) {
         }
     };
 
-    // Inicialização do Supabase / PostgreSQL (teste de conexão leve)
+    // Inicialização do Supabase / PostgreSQL (teste de conexão leve + garantir tabela members)
     (async () => {
         try {
             const client = await pool.connect();
             console.log('✅ [Supabase] Conectado com sucesso ao banco PostgreSQL!');
+            await client.query(`
+                CREATE TABLE IF NOT EXISTS public.members (
+                    id BIGSERIAL PRIMARY KEY,
+                    username TEXT UNIQUE,
+                    email TEXT NOT NULL UNIQUE,
+                    password_hash TEXT,
+                    google_id TEXT UNIQUE,
+                    auth_provider TEXT NOT NULL DEFAULT 'local',
+                    full_name TEXT NOT NULL DEFAULT '',
+                    address TEXT DEFAULT '',
+                    phone TEXT DEFAULT '',
+                    birth_date TEXT DEFAULT '',
+                    joined_month INTEGER,
+                    joined_year INTEGER,
+                    sports TEXT DEFAULT '[]',
+                    other_sports TEXT DEFAULT '',
+                    titles TEXT DEFAULT '',
+                    black_cap_event TEXT DEFAULT '',
+                    black_cap_date TEXT DEFAULT '',
+                    black_cap_proof TEXT DEFAULT '',
+                    avatar_url TEXT DEFAULT '',
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                )
+            `);
             client.release();
         } catch (err) {
             console.error('❌ [Supabase] Falha ao conectar ao banco PostgreSQL:', err.message);
@@ -488,6 +513,31 @@ function createSqliteTables(dbInstance) {
                 }
             });
         });
+
+        // Members (Perfis Individuais dos Tubarões Cansados)
+        dbInstance.run(`CREATE TABLE IF NOT EXISTS members (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE,
+            email TEXT NOT NULL UNIQUE,
+            password_hash TEXT,
+            google_id TEXT UNIQUE,
+            auth_provider TEXT NOT NULL DEFAULT 'local',
+            full_name TEXT NOT NULL DEFAULT '',
+            address TEXT DEFAULT '',
+            phone TEXT DEFAULT '',
+            birth_date TEXT DEFAULT '',
+            joined_month INTEGER,
+            joined_year INTEGER,
+            sports TEXT DEFAULT '[]',
+            other_sports TEXT DEFAULT '',
+            titles TEXT DEFAULT '',
+            black_cap_event TEXT DEFAULT '',
+            black_cap_date TEXT DEFAULT '',
+            black_cap_proof TEXT DEFAULT '',
+            avatar_url TEXT DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+            updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+        )`);
 
         console.log('Database tables created/verified successfully.');
     });
