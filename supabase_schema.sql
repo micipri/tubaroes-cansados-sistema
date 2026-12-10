@@ -69,6 +69,7 @@ ALTER TABLE public.athletes ADD COLUMN IF NOT EXISTS responsible_cpf TEXT;
 ALTER TABLE public.athletes ADD COLUMN IF NOT EXISTS responsible_phone TEXT;
 ALTER TABLE public.athletes ADD COLUMN IF NOT EXISTS responsible_email TEXT;
 ALTER TABLE public.athletes ADD COLUMN IF NOT EXISTS responsible_birth TEXT;
+ALTER TABLE public.athletes ADD COLUMN IF NOT EXISTS team_name TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_athletes_cpf ON public.athletes(cpf);
 CREATE INDEX IF NOT EXISTS idx_athletes_status ON public.athletes(payment_status);

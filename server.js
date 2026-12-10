@@ -884,6 +884,7 @@ app.post('/api/public/complete-registration', (req, res) => {
                 const inscriptionPrice = catResult.price;
                 const totalAmount = inscriptionPrice + storeAmount;
                 const storeItemsJson = JSON.stringify(purchasedItems);
+                const initialTeamName = catResult.assessoria_name ? String(catResult.assessoria_name).trim() : null;
 
                 const defaultPixKey = 'ostubaroescansados@gmail.com';
                 const defaultPixPayload = '00020126850014br.gov.bcb.pix0128ostubaroescansados@gmail.com0231Pagamento aos Tubarões Cansados5204000053039865802BR5918Michel C. M. Alves6002NA62070503***6304E5D9';
@@ -895,6 +896,7 @@ app.post('/api/public/complete-registration', (req, res) => {
                     const sqlUpdate = `UPDATE athletes SET
                         name = ?, email = ?, phone = ?, birth_date = ?, gender = ?,
                         category = ?, distance = ?, price = ?, coupon_code = ?, assessoria_name = ?,
+                        team_name = COALESCE(NULLIF(team_name, ''), ?),
                         tshirt_size = ?, emergency_contact_name = ?, emergency_contact_phone = ?,
                         medical_notes = ?, payment_method = ?, store_items = ?, store_amount = ?, total_amount = ?,
                         responsible_name = ?, responsible_cpf = ?, responsible_phone = ?, responsible_email = ?, responsible_birth = ?
@@ -902,7 +904,7 @@ app.post('/api/public/complete-registration', (req, res) => {
                     db.run(sqlUpdate, [
                         name.trim(), String(finalEmail).trim(), String(finalPhone).trim(), birth_date || null, gender || null,
                         cat.name, cat.distance, inscriptionPrice, catResult.coupon_code,
-                        catResult.assessoria_name, finalTshirt, emergency_contact_name ? emergency_contact_name.trim() : null,
+                        catResult.assessoria_name, initialTeamName, finalTshirt, emergency_contact_name ? emergency_contact_name.trim() : null,
                         emergency_contact_phone ? emergency_contact_phone.trim() : null,
                         medical_notes ? medical_notes.trim() : null, payment_method,
                         storeItemsJson, storeAmount, totalAmount,
@@ -936,16 +938,16 @@ app.post('/api/public/complete-registration', (req, res) => {
                 } else {
                     const sqlInsert = `INSERT INTO athletes (
                         name, cpf, email, phone, birth_date, gender,
-                        category, distance, price, coupon_code, assessoria_name,
+                        category, distance, price, coupon_code, assessoria_name, team_name,
                         tshirt_size, emergency_contact_name, emergency_contact_phone,
                         medical_notes, payment_status, payment_method, store_items, store_amount, total_amount,
                         responsible_name, responsible_cpf, responsible_phone, responsible_email, responsible_birth
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pendente', ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pendente', ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
                     db.run(sqlInsert, [
                         name.trim(), cleanCpf, String(finalEmail).trim(), String(finalPhone).trim(), birth_date || null, gender || null,
                         cat.name, cat.distance, inscriptionPrice, catResult.coupon_code,
-                        catResult.assessoria_name, finalTshirt, emergency_contact_name ? emergency_contact_name.trim() : null,
+                        catResult.assessoria_name, initialTeamName, finalTshirt, emergency_contact_name ? emergency_contact_name.trim() : null,
                         emergency_contact_phone ? emergency_contact_phone.trim() : null,
                         medical_notes ? medical_notes.trim() : null, payment_method,
                         storeItemsJson, storeAmount, totalAmount,
@@ -1267,7 +1269,8 @@ app.put('/api/athletes/:id/undo-checkin', requireAuth, (req, res) => {
 
 // Update Athlete Details
 app.put('/api/athletes/:id', requireAuth, (req, res) => {
-    const { name, email, phone, tshirt_size, category, price, cap_number, notes } = req.body;
+    const { name, email, phone, tshirt_size, category, price, cap_number, notes, team_name } = req.body;
+    const hasTeamUpdate = team_name !== undefined;
     db.run(`UPDATE athletes SET
         name = COALESCE(?, name),
         email = COALESCE(?, email),
@@ -1276,9 +1279,22 @@ app.put('/api/athletes/:id', requireAuth, (req, res) => {
         category = COALESCE(?, category),
         price = COALESCE(?, price),
         cap_number = COALESCE(?, cap_number),
-        notes = COALESCE(?, notes)
+        notes = COALESCE(?, notes),
+        team_name = CASE WHEN ? = 1 THEN ? ELSE team_name END
         WHERE id = ?`,
-        [name, email, phone, tshirt_size, category, price, cap_number, notes, req.params.id],
+        [
+            name ?? null,
+            email ?? null,
+            phone ?? null,
+            tshirt_size ?? null,
+            category ?? null,
+            price ?? null,
+            cap_number ?? null,
+            notes ?? null,
+            hasTeamUpdate ? 1 : 0,
+            hasTeamUpdate ? String(team_name || '').trim() : null,
+            req.params.id
+        ],
         function(err) {
             if (err) return res.status(500).json({ error: err.message });
             if (this.changes === 0) return res.status(404).json({ error: 'Atleta não encontrado.' });

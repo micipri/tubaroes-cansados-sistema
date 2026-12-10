@@ -435,7 +435,7 @@ async function loadAthletes() {
             <td>${formatCpf(a.cpf)}</td>
             <td>
                 <div>${a.category}</div>
-                ${a.assessoria_name ? `<small style="color:#38bdf8;">(${a.assessoria_name})</small>` : ''}
+                ${(a.team_name || a.assessoria_name) ? `<small style="color:#38bdf8;">Equipe: <strong>${escapeHtml(a.team_name || a.assessoria_name)}</strong></small>` : `<small style="color:var(--text-secondary);">Sem equipe definida</small>`}
             </td>
             <td><strong style="color: #fbbf24;">${a.tshirt_size || '—'}</strong></td>
             <td><strong>${formatCurrency(a.price)}</strong></td>
@@ -526,6 +526,15 @@ async function openAthleteModal(athleteId) {
                     <label>Assessoria Esportiva</label>
                     <div class="val">${a.assessoria_name} ${a.coupon_code ? `(Cupom: <strong>${a.coupon_code}</strong>)` : ''}</div>
                 </div>` : ''}
+                <div class="info-field" style="grid-column: 1 / -1; background: rgba(56, 189, 248, 0.08); padding: 12px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.25);">
+                    <label style="color: #38bdf8;"><i class="ri-team-line"></i> Equipe do Atleta (Editável)</label>
+                    <div style="display: flex; gap: 8px; margin-top: 6px; align-items: center; flex-wrap: wrap;">
+                        <input type="text" id="athlete-team-input" value="${escapeHtml(a.team_name || a.assessoria_name || '')}" placeholder="Digite o nome da equipe (ex: Tubarões Cansados, Avulso...)" style="flex: 1; min-width: 200px; padding: 8px 12px; border-radius: 6px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 0.92rem;">
+                        <button type="button" class="btn btn-primary" onclick="saveAthleteTeamHandler(${a.id}, this)" style="padding: 8px 16px; font-size: 0.85rem; white-space: nowrap;">
+                            <i class="ri-save-line"></i> Salvar Equipe
+                        </button>
+                    </div>
+                </div>
                 ${a.responsible_name ? `
                 <div class="info-field" style="grid-column: 1 / -1; background: rgba(245, 158, 11, 0.08); padding: 12px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.25);">
                     <label style="color: var(--gold);"><i class="ri-parent-fill"></i> Responsável Legal (Atleta Menor / Kids)</label>
@@ -615,6 +624,38 @@ async function openAthleteModal(athleteId) {
 
     createModal(`Ficha da Inscrição #${a.id}`, modalHTML, null, false);
 }
+
+// Save Athlete Team Name Action
+window.saveAthleteTeamHandler = async function(athleteId, btn) {
+    const input = document.getElementById('athlete-team-input');
+    if (!input) return;
+    const teamName = input.value.trim();
+    const origText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = 'Salvando...';
+
+    try {
+        const res = await putData(`athletes/${athleteId}`, { team_name: teamName });
+        if (res.error) {
+            alert('Erro ao salvar equipe: ' + res.error);
+            btn.innerHTML = origText;
+            btn.disabled = false;
+            return;
+        }
+        btn.innerHTML = '✓ Salvo!';
+        btn.style.background = '#10b981';
+        loadAthletes();
+        setTimeout(() => {
+            btn.innerHTML = origText;
+            btn.style.background = '';
+            btn.disabled = false;
+        }, 1800);
+    } catch (err) {
+        alert('Erro ao salvar equipe: ' + err.message);
+        btn.innerHTML = origText;
+        btn.disabled = false;
+    }
+};
 
 // Confirm Payment Action
 window.confirmPaymentHandler = async function(athleteId, method, price) {
@@ -1855,7 +1896,7 @@ window.exportAthletesXLSX = async function exportAthletesXLSX() {
         'Data Nascimento', 'Gênero', 'Modalidade', 'Distância',
         'Valor Inscrição (R$)', 'Valor Loja (R$)', 'Valor Total (R$)',
         'Status Pagamento', 'Forma Pagamento', 'Data Pagamento',
-        'Confirmado Por', 'Tamanho Camisa', 'Assessoria', 'Cupom',
+        'Confirmado Por', 'Tamanho Camisa', 'Equipe', 'Assessoria', 'Cupom',
         'Itens Loja', 'Responsável Nome', 'Responsável CPF', 'Responsável Tel', 'Responsável Email', 'Responsável Nasc',
         'Contato Emergência Nome', 'Contato Emergência Tel',
         'Check-in Realizado', 'Data Check-in', 'Nº Touca', 'Retirado Por'
@@ -1890,6 +1931,7 @@ window.exportAthletesXLSX = async function exportAthletesXLSX() {
             a.payment_date || '',
             a.confirmed_by || '',
             a.tshirt_size || '',
+            a.team_name || a.assessoria_name || '',
             a.assessoria_name || '',
             a.coupon_code || '',
             storeDesc,

@@ -186,6 +186,8 @@ if (connectionString) {
                 WHERE name = 'Aniversário da Elis'
                 ON CONFLICT (code) DO NOTHING
             `);
+            await client.query(`ALTER TABLE public.athletes ADD COLUMN IF NOT EXISTS team_name TEXT`);
+            await client.query(`UPDATE public.athletes SET team_name = assessoria_name WHERE (team_name IS NULL OR team_name = '') AND assessoria_name IS NOT NULL AND assessoria_name != ''`);
             client.release();
         } catch (err) {
             console.error('❌ [Supabase] Falha ao conectar ao banco PostgreSQL:', err.message);
@@ -245,6 +247,7 @@ function createSqliteTables(dbInstance) {
             price REAL NOT NULL,
             coupon_code TEXT,
             assessoria_name TEXT,
+            team_name TEXT,
             tshirt_size TEXT,
             emergency_contact_name TEXT,
             emergency_contact_phone TEXT,
@@ -284,7 +287,8 @@ function createSqliteTables(dbInstance) {
                     { name: 'responsible_cpf', def: "TEXT DEFAULT NULL" },
                     { name: 'responsible_phone', def: "TEXT DEFAULT NULL" },
                     { name: 'responsible_email', def: "TEXT DEFAULT NULL" },
-                    { name: 'responsible_birth', def: "TEXT DEFAULT NULL" }
+                    { name: 'responsible_birth', def: "TEXT DEFAULT NULL" },
+                    { name: 'team_name', def: "TEXT DEFAULT NULL" }
                 ];
                 requiredColumns.forEach(col => {
                     if (!columns.some(c => c.name === col.name)) {
