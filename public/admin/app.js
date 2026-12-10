@@ -117,6 +117,7 @@ function loadSectionData(section) {
 
     if (section === 'dashboard') loadDashboard();
     else if (section === 'athletes') loadAthletes();
+    else if (section === 'members') loadMembers();
     else if (section === 'checkin') loadCheckinStation();
     else if (section === 'assessorias') { loadAssessorias(); loadCoupons(); }
     else if (section === 'store') loadStoreProducts();
@@ -1941,6 +1942,11 @@ function setupEventListeners() {
     document.getElementById('filter-athlete-status').addEventListener('change', () => loadAthletes());
     document.getElementById('filter-athlete-checkin').addEventListener('change', () => loadAthletes());
 
+    const membersSearch = document.getElementById('members-search');
+    if (membersSearch) {
+        membersSearch.addEventListener('input', () => loadMembers());
+    }
+
     document.getElementById('btn-new-athlete-manual').addEventListener('click', () => {
         openManualAthleteModal();
     });
@@ -2410,4 +2416,215 @@ function escapeHtml(text) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
 }
+
+// ═══════════════════════════════════════════════════════════════
+// GESTÃO DE MEMBROS CADASTRADOS (PERFIS TUTUBAS)
+// ═══════════════════════════════════════════════════════════════
+const MEMBER_MONTH_NAMES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+function calcMemberTimeInGroup(joinedMonth, joinedYear) {
+    if (!joinedMonth || !joinedYear) return 'Não informado';
+    const now = new Date();
+    let totalMonths = (now.getFullYear() - parseInt(joinedYear, 10)) * 12 + ((now.getMonth() + 1) - parseInt(joinedMonth, 10));
+    if (totalMonths < 0) totalMonths = 0;
+    const yrs = Math.floor(totalMonths / 12);
+    const mos = totalMonths % 12;
+    const parts = [];
+    if (yrs > 0) parts.push(`${yrs} ${yrs === 1 ? 'ano' : 'anos'}`);
+    if (mos > 0 || yrs === 0) parts.push(`${mos} ${mos === 1 ? 'mês' : 'meses'}`);
+    return `${MEMBER_MONTH_NAMES[joinedMonth - 1] || joinedMonth}/${joinedYear} (${parts.join(' e ')})`;
+}
+
+function calcMemberAge(birthDate) {
+    if (!birthDate) return null;
+    const m = String(birthDate).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return null;
+    const bY = parseInt(m[1], 10), bM = parseInt(m[2], 10), bD = parseInt(m[3], 10);
+    const now = new Date();
+    let age = now.getFullYear() - bY;
+    if ((now.getMonth() + 1) < bM || ((now.getMonth() + 1) === bM && now.getDate() < bD)) age--;
+    return age > 0 && age < 120 ? age : null;
+}
+
+async function loadMembers() {
+    const searchEl = document.getElementById('members-search');
+    const search = searchEl ? searchEl.value.trim() : '';
+    const members = await fetchData(`admin/members?search=${encodeURIComponent(search)}`);
+    if (!members) return;
+
+    const countEl = document.getElementById('members-count-total');
+    if (countEl) countEl.textContent = members.length;
+
+    const tbody = document.getElementById('table-members');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (members.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-secondary);">Nenhum membro cadastrado encontrado.</td></tr>`;
+        return;
+    }
+
+    members.forEach(m => {
+        const displayName = m.full_name || m.username || m.email;
+        const initial = escapeHtml(String(displayName).trim().charAt(0).toUpperCase());
+        const avatarCell = m.avatar_url
+            ? `<img src="${escapeHtml(m.avatar_url)}" alt="${escapeHtml(displayName)}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); flex-shrink: 0;">`
+            : `<div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(245, 158, 11, 0.2); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--gold-light); flex-shrink: 0;">${initial}</div>`;
+
+        const joinedLabel = (m.joined_month && m.joined_year)
+            ? `${MEMBER_MONTH_NAMES[m.joined_month - 1] || m.joined_month}/${m.joined_year}`
+            : '—';
+
+        const hasBlackCap = Boolean(m.black_cap_event || m.black_cap_proof);
+        const blackCapBadge = hasBlackCap
+            ? `<span class="badge-status" style="background: #000; color: #fbbf24; border: 1px solid #fbbf24;">🖤 ${m.black_cap_proof ? 'Com Comprovante' : 'Registrado'}</span>`
+            : `<span style="color: var(--text-secondary); font-size: 0.85rem;">—</span>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    ${avatarCell}
+                    <div>
+                        <div style="font-weight: 700; color: #fff;">${escapeHtml(displayName)}</div>
+                        ${m.username ? `<small style="color: var(--text-secondary);">@${escapeHtml(m.username)}</small>` : ''}
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div style="font-size: 0.88rem; color: #e2e8f0;">${escapeHtml(m.email)}</div>
+                <small style="color: #38bdf8;">${m.auth_provider === 'google' ? 'Google' : (m.auth_provider === 'both' ? 'Google + Senha' : 'Usuário/Senha')}</small>
+            </td>
+            <td>${m.phone ? formatPhone(m.phone) : '—'}</td>
+            <td>${escapeHtml(joinedLabel)}</td>
+            <td>${blackCapBadge}</td>
+            <td>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn btn-primary" onclick="openMemberModal(${m.id})" style="padding: 5px 12px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 5px;">
+                        <i class="ri-eye-line"></i> Visualizar Ficha
+                    </button>
+                    <button type="button" class="btn-icon btn-danger" onclick="deleteMemberHandler(${m.id}, '${escapeHtml(displayName)}')" title="Excluir membro">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+window.openMemberModal = async function(memberId) {
+    const m = await fetchData(`admin/members/${memberId}`);
+    if (!m || m.error) {
+        alert('Erro ao carregar ficha do membro.');
+        return;
+    }
+
+    const displayName = m.full_name || m.username || m.email;
+    const initial = escapeHtml(String(displayName).trim().charAt(0).toUpperCase());
+    const avatarHtml = m.avatar_url
+        ? `<a href="${escapeHtml(m.avatar_url)}" target="_blank" title="Abrir foto em tamanho original"><img src="${escapeHtml(m.avatar_url)}" alt="${escapeHtml(displayName)}" style="width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); cursor: pointer;"></a>`
+        : `<div style="width: 84px; height: 84px; border-radius: 50%; background: rgba(245, 158, 11, 0.2); border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 2rem; color: var(--gold-light);">${initial}</div>`;
+
+    const age = calcMemberAge(m.birth_date);
+    const sportsList = ['Natação em Águas Abertas', ...(Array.isArray(m.sports) ? m.sports : [])];
+    if (m.other_sports) sportsList.push(m.other_sports);
+
+    const modalHTML = `
+        <div class="athlete-modal-container">
+            <div class="athlete-modal-header" style="align-items: center; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    ${avatarHtml}
+                    <div>
+                        <h2 style="font-size: 1.4rem; color: #fff; margin-bottom: 4px;">${escapeHtml(displayName)}</h2>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                            Membro #${m.id} • @${escapeHtml(m.username || 'membro')} • Cadastrado em ${formatDate(m.created_at)}
+                        </div>
+                        <div style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap;">
+                            <span class="badge-status" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">
+                                Acesso: ${m.auth_provider === 'google' ? 'Google' : (m.auth_provider === 'both' ? 'Google + Senha' : 'Usuário e Senha')}
+                            </span>
+                            ${m.black_cap_event && m.black_cap_proof ? `<span class="badge-status" style="background: #000; color: #fbbf24; border: 1px solid #fbbf24;">🖤 Desafio Touca Preta</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="athlete-info-grid">
+                <div class="info-field">
+                    <label>E-mail</label>
+                    <div class="val">${escapeHtml(m.email)}</div>
+                </div>
+                <div class="info-field">
+                    <label>WhatsApp / Telefone</label>
+                    <div class="val">
+                        ${m.phone ? `<a href="https://wa.me/55${String(m.phone).replace(/\D/g, '')}" target="_blank" style="color: #34d399; text-decoration: none;"><i class="ri-whatsapp-line"></i> ${formatPhone(m.phone)}</a>` : '—'}
+                    </div>
+                </div>
+                <div class="info-field">
+                    <label>Data de Nascimento</label>
+                    <div class="val">${m.birth_date ? `${formatDate(m.birth_date)}${age ? ` (${age} anos)` : ''}` : '—'}</div>
+                </div>
+                <div class="info-field">
+                    <label>Ingresso nos Tubarões (WhatsApp)</label>
+                    <div class="val" style="color: var(--gold-light);">${escapeHtml(calcMemberTimeInGroup(m.joined_month, m.joined_year))}</div>
+                </div>
+                <div class="info-field" style="grid-column: 1 / -1;">
+                    <label>Endereço Completo</label>
+                    <div class="val">${escapeHtml(m.address || 'Não informado')}</div>
+                </div>
+
+                <div class="info-field" style="grid-column: 1 / -1;">
+                    <label>Esportes Praticados</label>
+                    <div class="val" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+                        ${sportsList.map(s => `<span style="background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 10px; border-radius: 99px; font-size: 0.82rem; font-weight: 700;">${escapeHtml(s)}</span>`).join('')}
+                    </div>
+                </div>
+
+                <div class="info-field" style="grid-column: 1 / -1;">
+                    <label>Títulos e Conquistas</label>
+                    <div class="val" style="white-space: pre-wrap; font-size: 0.92rem; color: #e2e8f0;">${escapeHtml(m.titles || 'Nenhum título informado ainda.')}</div>
+                </div>
+
+                <div class="info-field" style="grid-column: 1 / -1; background: rgba(0, 0, 0, 0.45); padding: 14px; border-radius: 10px; border: 1px solid rgba(245, 158, 11, 0.35);">
+                    <label style="color: var(--gold-light);"><i class="ri-award-fill"></i> Desafio Touca Preta (10 km+)</label>
+                    <div style="margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 0.92rem;">
+                        <div><strong>Prova Oficial:</strong> ${escapeHtml(m.black_cap_event || 'Não informada')}</div>
+                        <div><strong>Data da Prova:</strong> ${m.black_cap_date ? formatDate(m.black_cap_date) : '—'}</div>
+                    </div>
+                    ${m.black_cap_proof ? `
+                        <div style="margin-top: 12px;">
+                            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 6px;">Foto do Comprovante Anexado:</div>
+                            <a href="${escapeHtml(m.black_cap_proof)}" target="_blank" style="display: inline-block;">
+                                <img src="${escapeHtml(m.black_cap_proof)}" alt="Comprovante Touca Preta" style="max-width: 100%; max-height: 280px; border-radius: 10px; border: 2px solid var(--gold); object-fit: contain; background: #000;">
+                            </a>
+                            <div style="margin-top: 6px;">
+                                <a href="${escapeHtml(m.black_cap_proof)}" target="_blank" style="color: #38bdf8; font-size: 0.85rem; text-decoration: none; font-weight: 700;">
+                                    <i class="ri-external-link-line"></i> Abrir Comprovante em Nova Aba
+                                </a>
+                            </div>
+                        </div>
+                    ` : `<div style="margin-top: 8px; font-size: 0.85rem; color: var(--text-secondary);">Nenhuma foto de comprovante anexada ainda.</div>`}
+                </div>
+            </div>
+        </div>
+    `;
+
+    createModal(`Ficha do Membro — ${escapeHtml(displayName)}`, modalHTML, null, false, '760px');
+};
+
+window.deleteMemberHandler = async function(memberId, name) {
+    if (!confirm(`Deseja excluir permanentemente o perfil do membro "${name}"?`)) return;
+    try {
+        const res = await fetch(`${API_URL}/admin/members/${memberId}`, { method: 'DELETE', credentials: 'include' });
+        if (!res.ok) {
+            const err = await res.json();
+            alert('Erro ao excluir: ' + (err.error || 'Falha desconhecida'));
+            return;
+        }
+        loadMembers();
+    } catch (e) {
+        alert('Erro ao excluir membro: ' + e.message);
+    }
+};
 

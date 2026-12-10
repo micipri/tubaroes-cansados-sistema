@@ -2666,6 +2666,45 @@ app.get('/api/public/tutubas-do-mes', (req, res) => {
         });
     });
 });
+
+// Admin endpoints: Gestão de Membros Cadastrados
+app.get('/api/admin/members', requireAuth, (req, res) => {
+    const search = String(req.query.search || '').trim().toLowerCase();
+    db.all("SELECT * FROM members", [], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        let list = (rows || []).map(sanitizeMember);
+        if (search) {
+            list = list.filter(m =>
+                (m.full_name || '').toLowerCase().includes(search) ||
+                (m.email || '').toLowerCase().includes(search) ||
+                (m.username || '').toLowerCase().includes(search) ||
+                (m.phone || '').toLowerCase().includes(search)
+            );
+        }
+        list.sort((a, b) => {
+            const nameA = (a.full_name || a.username || a.email || '').trim().toLowerCase();
+            const nameB = (b.full_name || b.username || b.email || '').trim().toLowerCase();
+            return nameA.localeCompare(nameB, 'pt-BR');
+        });
+        res.json(list);
+    });
+});
+
+app.get('/api/admin/members/:id', requireAuth, (req, res) => {
+    db.get("SELECT * FROM members WHERE id = ?", [req.params.id], (err, row) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (!row) return res.status(404).json({ error: 'Membro não encontrado.' });
+        res.json(sanitizeMember(row));
+    });
+});
+
+app.delete('/api/admin/members/:id', requireAuth, (req, res) => {
+    db.run("DELETE FROM members WHERE id = ?", [req.params.id], function(err) {
+        if (err) return res.status(500).json({ error: err.message });
+        if (this.changes === 0) return res.status(404).json({ error: 'Membro não encontrado.' });
+        res.json({ deleted: true });
+    });
+});
 process.on('uncaughtException',  (err)    => console.error('[CRASH] uncaughtException:', err));
 process.on('unhandledRejection', (reason) => console.error('[CRASH] unhandledRejection:', reason));
 

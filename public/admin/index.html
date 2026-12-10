@@ -26,6 +26,7 @@
             <ul class="nav-links">
                 <li class="active" data-target="dashboard"><i class="ri-dashboard-fill"></i> Financeiro & Métricas</li>
                 <li data-target="athletes"><i class="ri-user-star-fill"></i> Atletas Inscritos</li>
+                <li data-target="members"><i class="ri-user-heart-fill"></i> Membros</li>
                 <li data-target="checkin"><i class="ri-qr-scan-2-line"></i> Check-in dos Atletas</li>
                 <li data-target="assessorias"><i class="ri-community-line"></i> Assessorias</li>
                 <li data-target="store"><i class="ri-store-2-line"></i> Loja</li>
@@ -534,6 +535,40 @@
                     </div>
                 </section>
 
+
+                <!-- ── MEMBROS CADASTRADOS (PERFIS TUTUBAS) ── -->
+                <section id="members" class="page-section hidden">
+                    <div class="card glass-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                            <div style="flex: 1; min-width: 240px;">
+                                <input type="text" id="members-search" placeholder="🔍 Buscar membro por Nome, E-mail, Usuário ou Telefone..." style="width: 100%; padding: 10px 14px; border-radius: 8px; background: rgba(0,0,0,0.3); color: #fff; border: 1px solid rgba(255,255,255,0.15);">
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-size: 0.88rem; color: var(--text-secondary);">Total de Membros: <strong id="members-count-total" style="color: var(--gold-light); font-size: 1.05rem;">0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass-card table-container">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+                            <h3><i class="ri-user-heart-fill" style="color: var(--gold);"></i> Membros Cadastrados (Ordem Alfabética)</h3>
+                            <small style="color: var(--text-secondary);">💡 Clique em "Visualizar Ficha" para ver todos os dados, esportes, títulos e fotos anexadas</small>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome Completo</th>
+                                    <th>Usuário / E-mail</th>
+                                    <th>WhatsApp</th>
+                                    <th>Entrada no Grupo</th>
+                                    <th>Touca Preta</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-members"></tbody>
+                        </table>
+                    </div>
+                </section>
 
                 <!-- ── 6. USUÁRIOS (Master only) ── -->
                 <section id="users" class="page-section hidden">
