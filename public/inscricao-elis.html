@@ -371,7 +371,7 @@
                     </label>
                     <small style="color: var(--text-muted); font-size: 0.8rem;">Digite o código do cupom fornecido (5 letras e 2 números) e clique em Validar.</small>
                     <div class="coupon-row">
-                        <input type="text" id="coupon_code" maxlength="7" placeholder="Ex: ELISS10" required>
+                        <input type="text" id="coupon_code" maxlength="7" placeholder="Ex: AMIGO01" required>
                         <button type="button" id="btn-validate-coupon" class="btn-validate-coupon">Validar Cupom</button>
                     </div>
                     <div id="coupon-feedback" class="coupon-feedback"></div>
@@ -602,8 +602,33 @@
                 medical_notes: document.getElementById('medical_notes').value.trim()
             };
 
-            localStorage.setItem('tubaroes_athlete_draft', JSON.stringify(draft));
+            sessionStorage.setItem('tutubas_athlete_draft', JSON.stringify(draft));
             window.location.href = '/confirmacao-inscricao';
+        });
+
+        // Restaurar rascunho se voltar da página de confirmação para editar
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const saved = sessionStorage.getItem('tutubas_athlete_draft');
+                if (saved) {
+                    const d = JSON.parse(saved);
+                    if (d.category_id === 'elis_2k') {
+                        if (d.name) document.getElementById('athlete_name').value = d.name;
+                        if (d.cpf) document.getElementById('athlete_cpf').value = maskCpf(d.cpf);
+                        if (d.phone) document.getElementById('athlete_phone').value = maskPhone(d.phone);
+                        if (d.email) document.getElementById('athlete_email').value = d.email;
+                        if (d.birth_date) document.getElementById('athlete_birth').value = d.birth_date;
+                        if (d.gender) document.getElementById('athlete_gender').value = d.gender;
+                        if (d.emergency_contact_name) document.getElementById('emergency_contact_name').value = d.emergency_contact_name;
+                        if (d.emergency_contact_phone) document.getElementById('emergency_contact_phone').value = maskPhone(d.emergency_contact_phone);
+                        if (d.medical_notes) document.getElementById('medical_notes').value = d.medical_notes;
+                        if (d.coupon_code) {
+                            document.getElementById('coupon_code').value = d.coupon_code;
+                            validateCoupon();
+                        }
+                    }
+                }
+            } catch (e) {}
         });
 
         loadElisVacancies();

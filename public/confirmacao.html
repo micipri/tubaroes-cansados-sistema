@@ -581,7 +581,7 @@
                         <i class="ri-user-star-fill"></i>
                         <span>1. Dados Cadastrais do Atleta</span>
                     </div>
-                    <a href="/inscricao" style="font-size: 0.85rem; color: #38bdf8; text-decoration: none; font-weight: 600;">
+                    <a href="/inscricao" id="btn-edit-card" style="font-size: 0.85rem; color: #38bdf8; text-decoration: none; font-weight: 600;">
                         <i class="ri-edit-box-line"></i> Editar
                     </a>
                 </div>
@@ -907,12 +907,20 @@
                 return;
             }
 
-            // Gating: If Assessoria category, ensure coupon is validated
+            // Gating: If Assessoria or Aniversário da Elis category, ensure coupon is validated
+            const isElis = athleteDraft.category_id === 'elis_2k';
             const isAssessoria = athleteDraft.category_id === 'adulto_assessoria' || (athleteDraft.category_id && athleteDraft.category_id.includes('assessoria'));
-            if (isAssessoria && !athleteDraft.coupon_code) {
-                alert('A modalidade de assessorias requer um cupom de desconto oficial validado.');
-                window.location.href = '/inscricao';
+            if ((isAssessoria || isElis) && !athleteDraft.coupon_code) {
+                alert('Esta modalidade requer um cupom oficial validado.');
+                window.location.href = isElis ? '/inscricao-elis' : '/inscricao';
                 return;
+            }
+
+            if (isElis) {
+                const btnBack = document.getElementById('btn-edit-data');
+                const btnEditCard = document.getElementById('btn-edit-card');
+                if (btnBack) btnBack.href = '/inscricao-elis';
+                if (btnEditCard) btnEditCard.href = '/inscricao-elis';
             }
 
             try {

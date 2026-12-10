@@ -425,7 +425,7 @@ app.get('/api/public/validate-coupon', (req, res) => {
         }
         const isElisCoupon = String(row.assessoria_name || '').toLowerCase().includes('elis') || row.code === 'ELISS10';
         if (targetCategory === 'elis_2k' && !isElisCoupon) {
-            return res.status(400).json({ valid: false, error: 'Use o cupom exclusivo do Aniversário da Elis (ex: ELISS10).' });
+            return res.status(400).json({ valid: false, error: 'Use o cupom exclusivo do Aniversário da Elis.' });
         }
         if (targetCategory !== 'elis_2k' && isElisCoupon) {
             return res.status(400).json({ valid: false, error: 'Este cupom é exclusivo para o link de inscrição do Aniversário da Elis.' });
@@ -807,7 +807,7 @@ app.post('/api/public/complete-registration', (req, res) => {
                 if (!row) return reject(new Error('Cupom não encontrado ou inativo.'));
                 const isElisCoupon = String(row.assessoria_name || '').toLowerCase().includes('elis') || row.code === 'ELISS10';
                 if (isElis && !isElisCoupon) {
-                    return reject(new Error('Para o Aniversário da Elis, informe o cupom exclusivo válido (ex: ELISS10).'));
+                    return reject(new Error('Para o Aniversário da Elis, informe um cupom exclusivo válido.'));
                 }
                 if (!isElis && isElisCoupon) {
                     return reject(new Error('Este cupom é exclusivo para o link do Aniversário da Elis.'));
