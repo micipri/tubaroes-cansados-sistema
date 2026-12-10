@@ -253,7 +253,7 @@
                                     <option value="1">Check-in Realizado</option>
                                     <option value="0">Check-in Não Realizado</option>
                                 </select>
-                                <button type="button" class="btn btn-primary" id="btn-export-athletes" style="padding: 9px 16px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+                                <button type="button" class="btn btn-primary" id="btn-export-athletes" onclick="exportAthletesXLSX()" style="padding: 9px 16px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
                                     <i class="ri-file-excel-2-line"></i> Exportar XLSX
                                 </button>
                                 <button type="button" class="btn" id="btn-new-athlete-manual" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 0.9rem; cursor: pointer;">
@@ -558,8 +558,8 @@
         </main>
     </div>
 
-    <!-- SheetJS for Excel export -->
-    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <!-- SheetJS for Excel export (local bundle for reliability) -->
+    <script src="xlsx.full.min.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

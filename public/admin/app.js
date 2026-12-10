@@ -1834,67 +1834,112 @@ function closeActiveModal() {
     if (existing) existing.remove();
 }
 
-// Export Athletes to XLSX
-function exportAthletesXLSX() {
-    if (!currentAthletes || currentAthletes.length === 0) {
-        alert('Não há atletas para exportar.');
+// Export Athletes to XLSX (with automatic fetch + CSV fallback)
+window.exportAthletesXLSX = async function exportAthletesXLSX() {
+    let athletesToExport = currentAthletes;
+    if (!athletesToExport || athletesToExport.length === 0) {
+        const fetched = await fetchData('athletes');
+        if (fetched && fetched.length > 0) {
+            athletesToExport = fetched;
+        }
+    }
+
+    if (!athletesToExport || athletesToExport.length === 0) {
+        alert('Não há atletas inscritos para exportar.');
         return;
     }
 
     const headers = [
         'ID', 'Nome Completo', 'CPF', 'E-mail', 'Telefone',
         'Data Nascimento', 'Gênero', 'Modalidade', 'Distância',
-        'Valor (R$)', 'Status Pagamento', 'Forma Pagamento', 'Data Pagamento',
+        'Valor Inscrição (R$)', 'Valor Loja (R$)', 'Valor Total (R$)',
+        'Status Pagamento', 'Forma Pagamento', 'Data Pagamento',
         'Confirmado Por', 'Tamanho Camisa', 'Assessoria', 'Cupom',
-        'Responsável Nome', 'Responsável CPF', 'Responsável Tel', 'Responsável Email', 'Responsável Nasc',
+        'Itens Loja', 'Responsável Nome', 'Responsável CPF', 'Responsável Tel', 'Responsável Email', 'Responsável Nasc',
         'Contato Emergência Nome', 'Contato Emergência Tel',
         'Check-in Realizado', 'Data Check-in', 'Nº Touca', 'Retirado Por'
     ];
 
-    const dataRows = currentAthletes.map(a => [
-        a.id,
-        a.name,
-        formatCpf(a.cpf),
-        a.email,
-        formatPhone(a.phone),
-        a.birth_date || '',
-        a.gender || '',
-        a.category,
-        a.distance || '2 km',
-        a.price,
-        a.payment_status,
-        a.payment_method || '',
-        a.payment_date || '',
-        a.confirmed_by || '',
-        a.tshirt_size || '',
-        a.assessoria_name || '',
-        a.coupon_code || '',
-        a.responsible_name || '',
-        a.responsible_cpf ? formatCpf(a.responsible_cpf) : '',
-        a.responsible_phone ? formatPhone(a.responsible_phone) : '',
-        a.responsible_email || '',
-        a.responsible_birth || '',
-        a.emergency_contact_name || '',
-        a.emergency_contact_phone || '',
-        a.checkin_status === 1 ? 'Sim' : 'Não',
-        a.checkin_date || '',
-        a.cap_number || '',
-        a.kit_retrieved_by || ''
-    ]);
+    const dataRows = athletesToExport.map(a => {
+        let storeDesc = '';
+        try {
+            const items = typeof a.store_items === 'string' ? JSON.parse(a.store_items) : (a.store_items || []);
+            if (Array.isArray(items) && items.length > 0) {
+                storeDesc = items.map(it => `${it.quantity || 1}x ${it.name}`).join('; ');
+            }
+        } catch (e) { storeDesc = ''; }
 
-    const wsData = [headers, ...dataRows];
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Inscritos');
-    XLSX.writeFile(wb, `Inscritos_Tubaroes_${new Date().toISOString().split('T')[0]}.xlsx`);
-}
+        const totalPay = (parseFloat(a.total_amount) > 0 ? parseFloat(a.total_amount) : (parseFloat(a.price) || 0));
+
+        return [
+            a.id,
+            a.name || '',
+            formatCpf(a.cpf),
+            a.email || '',
+            formatPhone(a.phone),
+            a.birth_date || '',
+            a.gender || '',
+            a.category || '',
+            a.distance || '2 km',
+            parseFloat(a.price) || 0,
+            parseFloat(a.store_amount) || 0,
+            totalPay,
+            a.payment_status || '',
+            a.payment_method || '',
+            a.payment_date || '',
+            a.confirmed_by || '',
+            a.tshirt_size || '',
+            a.assessoria_name || '',
+            a.coupon_code || '',
+            storeDesc,
+            a.responsible_name || '',
+            a.responsible_cpf ? formatCpf(a.responsible_cpf) : '',
+            a.responsible_phone ? formatPhone(a.responsible_phone) : '',
+            a.responsible_email || '',
+            a.responsible_birth || '',
+            a.emergency_contact_name || '',
+            a.emergency_contact_phone || '',
+            a.checkin_status === 1 ? 'Sim' : 'Não',
+            a.checkin_date || '',
+            a.cap_number || '',
+            a.kit_retrieved_by || ''
+        ];
+    });
+
+    const dateStr = new Date().toISOString().split('T')[0];
+
+    try {
+        if (typeof XLSX === 'undefined' || !XLSX.utils) {
+            throw new Error('Biblioteca XLSX não carregada.');
+        }
+        const wsData = [headers, ...dataRows];
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Inscritos');
+        XLSX.writeFile(wb, `Inscritos_Tubaroes_${dateStr}.xlsx`);
+    } catch (err) {
+        console.warn('Fallback para CSV devido a erro no XLSX:', err);
+        const csvEscape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+        const csvContent = '\uFEFF' + [headers, ...dataRows]
+            .map(row => row.map(csvEscape).join(';'))
+            .join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Inscritos_Tubaroes_${dateStr}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+};
 
 // Setup Event Listeners
 function setupEventListeners() {
     document.getElementById('athletes-search').addEventListener('input', () => loadAthletes());
     document.getElementById('filter-athlete-status').addEventListener('change', () => loadAthletes());
     document.getElementById('filter-athlete-checkin').addEventListener('change', () => loadAthletes());
-    document.getElementById('btn-export-athletes').addEventListener('click', exportAthletesXLSX);
 
     document.getElementById('btn-new-athlete-manual').addEventListener('click', () => {
         openManualAthleteModal();
