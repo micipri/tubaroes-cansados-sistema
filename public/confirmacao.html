@@ -951,11 +951,13 @@
             document.getElementById('rev-phone').textContent = maskPhone(athleteDraft.phone);
             document.getElementById('rev-email').textContent = athleteDraft.email;
             document.getElementById('rev-birth-gender').textContent = `${formatDate(athleteDraft.birth_date)} (${athleteDraft.gender})`;
-            document.getElementById('rev-tshirt').textContent = athleteDraft.category_id === 'kids' ? 'Kit Kids (Não inclui camisa)' : athleteDraft.tshirt_size;
+            document.getElementById('rev-tshirt').textContent = athleteDraft.category_id === 'kids'
+                ? 'Kit Kids (Não inclui camisa)'
+                : (athleteDraft.category_id === 'elis_2k' ? 'Kit Especial (Bolsa, Medalha e Touca — sem camisa)' : athleteDraft.tshirt_size);
             document.getElementById('rev-category').textContent = athleteDraft.category_name;
             document.getElementById('rev-price').textContent = formatCurrency(athleteDraft.price);
 
-            if (athleteDraft.category_id === 'adulto_assessoria' || (athleteDraft.category_id && athleteDraft.category_id.includes('assessoria'))) {
+            if (athleteDraft.category_id === 'adulto_assessoria' || (athleteDraft.category_id && (athleteDraft.category_id.includes('assessoria') || athleteDraft.category_id === 'elis_2k'))) {
                 const assessoriaBox = document.getElementById('rev-assessoria-box');
                 const assessoriaVal = document.getElementById('rev-assessoria-val');
                 assessoriaBox.style.display = 'block';

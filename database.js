@@ -173,6 +173,19 @@ if (connectionString) {
                     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
             `);
+            // Garantir assessoria e cupom exclusivo Aniversário da Elis (ELISS10 - R$ 79)
+            await client.query(`
+                INSERT INTO public.assessorias (name)
+                VALUES ('Aniversário da Elis')
+                ON CONFLICT (name) DO NOTHING
+            `);
+            await client.query(`
+                INSERT INTO public.coupons (code, assessoria_id, discount_price, active)
+                SELECT 'ELISS10', id, 79.00, 1
+                FROM public.assessorias
+                WHERE name = 'Aniversário da Elis'
+                ON CONFLICT (code) DO NOTHING
+            `);
             client.release();
         } catch (err) {
             console.error('❌ [Supabase] Falha ao conectar ao banco PostgreSQL:', err.message);
@@ -305,6 +318,18 @@ function createSqliteTables(dbInstance) {
             FOREIGN KEY (assessoria_id) REFERENCES assessorias (id) ON DELETE CASCADE
         )`);
         dbInstance.run(`CREATE INDEX IF NOT EXISTS idx_coupons_code ON coupons(code)`);
+
+        // Garantir assessoria e cupom exclusivo Aniversário da Elis (ELISS10 - R$ 79)
+        dbInstance.run("INSERT OR IGNORE INTO assessorias (name) VALUES ('Aniversário da Elis')", [], () => {
+            dbInstance.get("SELECT id FROM assessorias WHERE name = 'Aniversário da Elis'", (errA, rowA) => {
+                if (!errA && rowA) {
+                    dbInstance.run(
+                        "INSERT OR IGNORE INTO coupons (code, assessoria_id, discount_price, active) VALUES ('ELISS10', ?, 79.00, 1)",
+                        [rowA.id]
+                    );
+                }
+            });
+        });
 
         // Registrations (Batches)
         dbInstance.run(`CREATE TABLE IF NOT EXISTS registrations (

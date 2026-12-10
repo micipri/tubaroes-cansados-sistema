@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscrição Exclusiva — Aniversário da Elis | Tubarões Cansados</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-abyss: #060b18;
+            --bg-card: rgba(15, 23, 42, 0.88);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --gold: #f59e0b;
+            --gold-light: #fbbf24;
+            --sky: #38bdf8;
+            --emerald: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top right, rgba(2, 132, 199, 0.18), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.12), transparent 45%),
+                        var(--bg-abyss);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        header {
+            background: rgba(6, 11, 24, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .header-brand img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            object-fit: cover;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-glass);
+        }
+
+        .main-container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 4rem;
+        }
+
+        .page-hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: var(--gold-light);
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 12px;
+        }
+
+        .page-hero h1 {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .page-hero h1 span { color: var(--gold-light); }
+
+        .page-hero p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 0.98rem;
+        }
+
+        .vacancy-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 8px 18px;
+            border-radius: 99px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .vacancy-pill.sold-out {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+        }
+
+        .form-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .section-heading i {
+            color: var(--gold-light);
+            font-size: 1.3rem;
+        }
+
+        .modality-card {
+            background: rgba(245, 158, 11, 0.1);
+            border: 2px solid var(--gold);
+            border-radius: 14px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .modality-card h4 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .modality-card p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .modality-price {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .modality-price .val {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--gold-light);
+            line-height: 1;
+        }
+
+        .modality-price .sub {
+            font-size: 0.78rem;
+            color: #bae6fd;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .coupon-box {
+            margin-top: 1.25rem;
+            background: rgba(6, 11, 24, 0.65);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 1.15rem;
+        }
+
+        .coupon-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .coupon-row input {
+            flex: 1;
+            text-transform: uppercase;
+            font-family: monospace;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+        }
+
+        .btn-validate-coupon {
+            padding: 0 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #fff;
+            font-family: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .coupon-feedback {
+            margin-top: 8px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: none;
+        }
+
+        .coupon-feedback.valid { display: block; color: #34d399; }
+        .coupon-feedback.invalid { display: block; color: #f87171; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .req { color: var(--gold-light); }
+
+        .form-control, input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea {
+            width: 100%;
+            background: rgba(6, 11, 24, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--sky);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #000;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 1.08rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.35);
+            transition: transform 0.15s;
+        }
+
+        .btn-submit:hover { transform: translateY(-1px); }
+        .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .error-banner {
+            display: none;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 1.25rem;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="header-brand">
+            <img src="/logodourada.jpg" alt="Logo Tubarões Cansados">
+            <span>Tubarões Cansados</span>
+        </a>
+        <a href="/" class="btn-back">
+            <i class="ri-home-4-line"></i> Site Oficial
+        </a>
+    </header>
+
+    <main class="main-container">
+        <div class="page-hero">
+            <div class="badge"><i class="ri-cake-2-fill"></i> Link Exclusivo • Convidados</div>
+            <h1>Inscrição — <span>Aniversário da Elis</span></h1>
+            <p>Modalidade exclusiva de <strong>2 km</strong> para convidados do Aniversário da Elis na Invasão VIX!</p>
+            <div id="elis-vacancy-pill" class="vacancy-pill">
+                <i class="ri-loader-4-line"></i> Verificando vagas disponíveis...
+            </div>
+        </div>
+
+        <div id="form-error-banner" class="error-banner"></div>
+
+        <form id="elis-registration-form">
+            <!-- 1. Modalidade & Cupom -->
+            <div class="form-section">
+                <div class="section-heading">
+                    <i class="ri-medal-fill"></i>
+                    <span>1. Modalidade e Cupom Exclusivo</span>
+                </div>
+
+                <div class="modality-card">
+                    <div>
+                        <h4>Travessia de Adultos (2 km) — Aniversário da Elis</h4>
+                        <p>Percurso oficial de <strong>2 km</strong> em águas abertas. <strong>Inclui Kit Especial: Bolsa, Medalha e Touca</strong> <em>(não inclui camisa oficial)</em>.</p>
+                    </div>
+                    <div class="modality-price">
+                        <div class="val">R$ 79</div>
+                        <div class="sub">Com cupom exclusivo</div>
+                    </div>
+                </div>
+
+                <div class="coupon-box">
+                    <label for="coupon_code" style="font-size: 0.88rem; font-weight: 700; color: #38bdf8; display: block;">
+                        <i class="ri-ticket-2-line"></i> Cupom Exclusivo Aniversário da Elis (Obrigatório) <span class="req">*</span>
+                    </label>
+                    <small style="color: var(--text-muted); font-size: 0.8rem;">Digite o código do cupom fornecido (5 letras e 2 números) e clique em Validar.</small>
+                    <div class="coupon-row">
+                        <input type="text" id="coupon_code" maxlength="7" placeholder="Ex: ELISS10" required>
+                        <button type="button" id="btn-validate-coupon" class="btn-validate-coupon">Validar Cupom</button>
+                    </div>
+                    <div id="coupon-feedback" class="coupon-feedback"></div>
+                </div>
+            </div>
+
+            <!-- 2. Dados do Atleta -->
+            <div class="form-section">
+                <div class="section-heading">
+                    <i class="ri-user-3-fill"></i>
+                    <span>2. Dados Pessoais do Atleta</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="athlete_name">Nome Completo <span class="req">*</span></label>
+                    <input type="text" id="athlete_name" required placeholder="Nome completo para o cadastro oficial">
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="athlete_cpf">CPF <span class="req">*</span></label>
+                        <input type="text" id="athlete_cpf" required maxlength="14" placeholder="000.000.000-00">
+                    </div>
+                    <div class="form-group">
+                        <label for="athlete_phone">WhatsApp / Celular <span class="req">*</span></label>
+                        <input type="tel" id="athlete_phone" required maxlength="15" placeholder="(27) 99999-9999">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="athlete_email">E-mail <span class="req">*</span></label>
+                        <input type="email" id="athlete_email" required placeholder="seu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="athlete_birth">Data de Nascimento <span class="req">*</span></label>
+                        <input type="date" id="athlete_birth" required>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="athlete_gender">Gênero <span class="req">*</span></label>
+                    <select id="athlete_gender" required>
+                        <option value="" disabled selected>Selecione...</option>
+                        <option value="Masculino">Masculino</option>
+                        <option value="Feminino">Feminino</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 3. Segurança & Saúde -->
+            <div class="form-section">
+                <div class="section-heading">
+                    <i class="ri-shield-cross-fill"></i>
+                    <span>3. Informações de Segurança</span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="emergency_contact_name">Contato de Emergência (Nome) <span class="req">*</span></label>
+                        <input type="text" id="emergency_contact_name" required placeholder="Nome de familiar ou amigo">
+                    </div>
+                    <div class="form-group">
+                        <label for="emergency_contact_phone">Telefone de Emergência <span class="req">*</span></label>
+                        <input type="tel" id="emergency_contact_phone" required maxlength="15" placeholder="(27) 99999-9999">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="medical_notes">Observações Médicas / Alergias (Opcional)</label>
+                    <textarea id="medical_notes" rows="2" placeholder="Informe caso possua alguma alergia, restrição médica ou uso de medicação contínua"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" id="btn-proceed" class="btn-submit">
+                <span>Prosseguir para Validação e Pagamento</span>
+                <i class="ri-arrow-right-line"></i>
+            </button>
+        </form>
+    </main>
+
+    <script>
+        let validatedCoupon = null;
+        let isSoldOut = false;
+
+        function maskCpf(val) {
+            return String(val || '').replace(/\D/g, '').slice(0, 11)
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        }
+
+        function maskPhone(val) {
+            const d = String(val || '').replace(/\D/g, '').slice(0, 11);
+            if (d.length <= 2) return d;
+            if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+            if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+            return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+        }
+
+        function isValidCpf(cpf) {
+            const clean = String(cpf || '').replace(/\D/g, '');
+            if (clean.length !== 11 || /^(\d)\1{10}$/.test(clean)) return false;
+            let sum = 0;
+            for (let i = 0; i < 9; i++) sum += parseInt(clean.charAt(i), 10) * (10 - i);
+            let rev = 11 - (sum % 11);
+            if (rev === 10 || rev === 11) rev = 0;
+            if (rev !== parseInt(clean.charAt(9), 10)) return false;
+            sum = 0;
+            for (let i = 0; i < 10; i++) sum += parseInt(clean.charAt(i), 10) * (11 - i);
+            rev = 11 - (sum % 11);
+            if (rev === 10 || rev === 11) rev = 0;
+            return rev === parseInt(clean.charAt(10), 10);
+        }
+
+        document.getElementById('athlete_cpf').addEventListener('input', (e) => {
+            e.target.value = maskCpf(e.target.value);
+        });
+        document.getElementById('athlete_phone').addEventListener('input', (e) => {
+            e.target.value = maskPhone(e.target.value);
+        });
+        document.getElementById('emergency_contact_phone').addEventListener('input', (e) => {
+            e.target.value = maskPhone(e.target.value);
+        });
+        document.getElementById('coupon_code').addEventListener('input', (e) => {
+            e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            validatedCoupon = null;
+            const fb = document.getElementById('coupon-feedback');
+            fb.className = 'coupon-feedback';
+            fb.textContent = '';
+        });
+
+        async function loadElisVacancies() {
+            const pill = document.getElementById('elis-vacancy-pill');
+            try {
+                const res = await fetch('/api/public/elis-vacancies');
+                const data = await res.json();
+                if (data.remaining <= 0) {
+                    isSoldOut = true;
+                    pill.className = 'vacancy-pill sold-out';
+                    pill.innerHTML = '<i class="ri-close-circle-fill"></i> Vagas Esgotadas (10 de 10 preenchidas)';
+                    document.getElementById('btn-proceed').disabled = true;
+                } else {
+                    pill.innerHTML = `<i class="ri-check-double-line"></i> ${data.remaining} de ${data.limit} vagas disponíveis`;
+                }
+            } catch (e) {
+                pill.innerHTML = '<i class="ri-information-line"></i> Edição Limitada: 10 vagas';
+            }
+        }
+
+        async function validateCoupon() {
+            const code = document.getElementById('coupon_code').value.trim().toUpperCase();
+            const fb = document.getElementById('coupon-feedback');
+            if (!code) {
+                fb.className = 'coupon-feedback invalid';
+                fb.textContent = 'Digite o código do cupom.';
+                return null;
+            }
+            try {
+                const res = await fetch(`/api/public/validate-coupon?code=${encodeURIComponent(code)}&category=elis_2k`);
+                const data = await res.json();
+                if (!res.ok || !data.valid) {
+                    validatedCoupon = null;
+                    fb.className = 'coupon-feedback invalid';
+                    fb.textContent = '✖ ' + (data.error || 'Cupom inválido.');
+                    return null;
+                }
+                validatedCoupon = data;
+                fb.className = 'coupon-feedback valid';
+                fb.textContent = `✓ Cupom ${data.code} validado (${data.assessoria_name}) — Valor: R$ 79,00!`;
+                return data;
+            } catch (e) {
+                fb.className = 'coupon-feedback invalid';
+                fb.textContent = 'Erro de conexão ao validar cupom.';
+                return null;
+            }
+        }
+
+        document.getElementById('btn-validate-coupon').addEventListener('click', validateCoupon);
+
+        function showError(msg) {
+            const banner = document.getElementById('form-error-banner');
+            banner.textContent = msg;
+            banner.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('elis-registration-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            document.getElementById('form-error-banner').style.display = 'none';
+
+            if (isSoldOut) {
+                showError('As 10 vagas exclusivas para o Aniversário da Elis já foram preenchidas.');
+                return;
+            }
+
+            if (!validatedCoupon) {
+                const check = await validateCoupon();
+                if (!check) {
+                    showError('Por favor, informe e valide um cupom exclusivo do Aniversário da Elis antes de prosseguir.');
+                    return;
+                }
+            }
+
+            const cpfVal = document.getElementById('athlete_cpf').value;
+            if (!isValidCpf(cpfVal)) {
+                showError('O CPF informado é inválido. Verifique os dígitos.');
+                return;
+            }
+
+            const draft = {
+                name: document.getElementById('athlete_name').value.trim(),
+                cpf: cpfVal.replace(/\D/g, ''),
+                phone: document.getElementById('athlete_phone').value.replace(/\D/g, ''),
+                email: document.getElementById('athlete_email').value.trim(),
+                birth_date: document.getElementById('athlete_birth').value,
+                gender: document.getElementById('athlete_gender').value,
+                category_id: 'elis_2k',
+                category_name: 'Travessia de Adultos (2 km) — Aniversário da Elis',
+                distance: '2 km',
+                price: 79.00,
+                tshirt_size: 'Sem camisa',
+                coupon_code: validatedCoupon.code,
+                assessoria_name: validatedCoupon.assessoria_name || 'Aniversário da Elis',
+                emergency_contact_name: document.getElementById('emergency_contact_name').value.trim(),
+                emergency_contact_phone: document.getElementById('emergency_contact_phone').value.replace(/\D/g, ''),
+                medical_notes: document.getElementById('medical_notes').value.trim()
+            };
+
+            localStorage.setItem('tubaroes_athlete_draft', JSON.stringify(draft));
+            window.location.href = '/confirmacao-inscricao';
+        });
+
+        loadElisVacancies();
+    </script>
+</body>
+</html>

@@ -97,6 +97,14 @@ app.get('/inscricao', checkInscricoesAbertas, (req, res) => {
     res.sendFile('inscricao.html', { root: path.join(__dirname, 'public') });
 });
 
+app.get('/inscricao-elis', checkInscricoesAbertas, (req, res) => {
+    res.sendFile('inscricao-elis.html', { root: path.join(__dirname, 'public') });
+});
+
+app.get('/aniversario-elis', checkInscricoesAbertas, (req, res) => {
+    res.redirect('/inscricao-elis');
+});
+
 app.get('/confirmacao-inscricao', checkInscricoesAbertas, (req, res) => {
     res.sendFile('confirmacao.html', { root: path.join(__dirname, 'public') });
 });
@@ -315,6 +323,17 @@ const EVENT_CATEGORIES = {
         description: 'Percurso adaptado e seguro para as crianças. Inclui Kit Kids: Bolsa, Touca, Medalha e Brindes.'
     },
 
+    // ── ANIVERSÁRIO DA ELIS (Edição Especial 2 km - Sem Camisa) ──
+    'elis_2k': {
+        id: 'elis_2k',
+        name: 'Travessia de Adultos (2 km) — Aniversário da Elis',
+        distance: '2 km',
+        price: 79.00,
+        requires_coupon: true,
+        no_tshirt: true,
+        description: 'Inscrição exclusiva Aniversário da Elis (2 km). Inclui Kit Especial: Bolsa, Medalha e Touca (sem camisa).'
+    },
+
     // ── ALIASES DE COMPATIBILIDADE ──
     'adulto_25k': {
         id: 'adulto_2k',
@@ -377,6 +396,7 @@ app.get('/api/public/categories', (req, res) => {
 // Public endpoint: Validar Cupom de Assessoria (Formato: 5 letras e 2 números)
 app.get('/api/public/validate-coupon', (req, res) => {
     const rawCode = req.query.code;
+    const targetCategory = String(req.query.category || '').trim().toLowerCase();
     if (!rawCode) {
         return res.status(400).json({ valid: false, error: 'Código do cupom não informado.' });
     }
@@ -403,6 +423,13 @@ app.get('/api/public/validate-coupon', (req, res) => {
         if (!row) {
             return res.status(404).json({ valid: false, error: 'Cupom não encontrado ou inativo.' });
         }
+        const isElisCoupon = String(row.assessoria_name || '').toLowerCase().includes('elis') || row.code === 'ELISS10';
+        if (targetCategory === 'elis_2k' && !isElisCoupon) {
+            return res.status(400).json({ valid: false, error: 'Use o cupom exclusivo do Aniversário da Elis (ex: ELISS10).' });
+        }
+        if (targetCategory !== 'elis_2k' && isElisCoupon) {
+            return res.status(400).json({ valid: false, error: 'Este cupom é exclusivo para o link de inscrição do Aniversário da Elis.' });
+        }
         res.json({
             valid: true,
             code: row.code,
@@ -411,6 +438,20 @@ app.get('/api/public/validate-coupon', (req, res) => {
             discount_price: row.discount_price || 119.00
         });
     });
+});
+
+// Public endpoint: Vagas exclusivas Aniversário da Elis (limite 10)
+app.get('/api/public/elis-vacancies', (req, res) => {
+    db.all(
+        "SELECT id FROM athletes WHERE payment_status != 'Cancelado' AND category LIKE '%Aniversário da Elis%'",
+        [],
+        (err, rows) => {
+            if (err) return res.status(500).json({ error: err.message });
+            const used = (rows || []).length;
+            const limit = 10;
+            res.json({ limit, used, remaining: Math.max(0, limit - used) });
+        }
+    );
 });
 
 // Helper: Obter contagem de vagas, lotes promocionais e limites das provas
@@ -564,6 +605,24 @@ function validateVacanciesAndTshirt(cat, cleanTshirt, existingAthlete, callback)
             return;
         }
 
+        // Modalidade exclusiva Aniversário da Elis (10 vagas extras dedicadas, independentes das 50 vagas gerais)
+        if (catId === 'elis_2k') {
+            const excludeClause = existingAthlete ? 'AND id != ' + existingAthlete.id : '';
+            db.all(`
+                SELECT id FROM athletes
+                WHERE payment_status != 'Cancelado'
+                AND category LIKE '%Aniversário da Elis%'
+                ${excludeClause}
+            `, [], (errElis, rowsElis) => {
+                if (errElis) return cbVac(errElis);
+                if ((rowsElis || []).length >= 10) {
+                    return cbVac(new Error('As 10 vagas exclusivas para o Aniversário da Elis estão esgotadas.'));
+                }
+                cbVac(null);
+            });
+            return;
+        }
+
         // Provas de 1 km e 2 km (Limite de 50 vagas no total; 10 destinadas ao lote promocional de largada)
         if (dist === '1 km' || dist === '2 km') {
             const excludeClause = existingAthlete ? 'AND id != ' + existingAthlete.id : '';
@@ -574,6 +633,7 @@ function validateVacanciesAndTshirt(cat, cleanTshirt, existingAthlete, callback)
                 FROM athletes
                 WHERE payment_status != 'Cancelado'
                 AND (distance = ? OR category LIKE ?)
+                AND category NOT LIKE '%Aniversário da Elis%'
                 ${excludeClause}
             `, [dist, patternDist], (errRows, rows) => {
                 if (errRows) return cbVac(errRows);
@@ -614,9 +674,9 @@ function validateVacanciesAndTshirt(cat, cleanTshirt, existingAthlete, callback)
         }
     };
 
-    // 2. Verificação de Estoque da Camisa
+    // 2. Verificação de Estoque da Camisa (Aniversário da Elis e Kids não incluem camisa)
     const checkTshirt = (cbTshirt) => {
-        const isAdultOrPcd = catId !== 'kids' && dist !== 'Kids';
+        const isAdultOrPcd = catId !== 'kids' && dist !== 'Kids' && !cat.no_tshirt && catId !== 'elis_2k';
         const size = (cleanTshirt || '').trim().toUpperCase();
         if (isAdultOrPcd && ['M', 'G', 'XG'].includes(size)) {
             db.get("SELECT id, name, stock FROM store_products WHERE tshirt_size = ?", [size], (errT, rowT) => {
@@ -694,9 +754,10 @@ app.post('/api/public/complete-registration', (req, res) => {
     }
 
     const isKids = cleanCatId === 'kids' || cat.id === 'kids';
+    const isElis = cleanCatId === 'elis_2k' || cat.id === 'elis_2k';
     const finalEmail = isKids ? (responsible_email || email) : email;
     const finalPhone = isKids ? (responsible_phone || phone) : phone;
-    const finalTshirt = isKids ? 'Kids' : (tshirt_size || 'M');
+    const finalTshirt = isKids ? 'Kids' : (isElis ? 'Sem camisa' : (tshirt_size || 'M'));
 
     if (isKids) {
         if (!name || !cpf || !birth_date || !gender || !responsible_name || !responsible_cpf || !responsible_phone || !responsible_email || !responsible_birth) {
@@ -744,8 +805,15 @@ app.post('/api/public/complete-registration', (req, res) => {
             db.get(sql, [cleanCode], (err, row) => {
                 if (err) return reject(err);
                 if (!row) return reject(new Error('Cupom não encontrado ou inativo.'));
+                const isElisCoupon = String(row.assessoria_name || '').toLowerCase().includes('elis') || row.code === 'ELISS10';
+                if (isElis && !isElisCoupon) {
+                    return reject(new Error('Para o Aniversário da Elis, informe o cupom exclusivo válido (ex: ELISS10).'));
+                }
+                if (!isElis && isElisCoupon) {
+                    return reject(new Error('Este cupom é exclusivo para o link do Aniversário da Elis.'));
+                }
                 resolve({
-                    price: row.discount_price || cat.price || 119.00,
+                    price: isElis ? 79.00 : (row.discount_price || cat.price || 119.00),
                     assessoria_name: row.assessoria_name,
                     coupon_code: cleanCode
                 });
@@ -810,8 +878,8 @@ app.post('/api/public/complete-registration', (req, res) => {
                         db.run("UPDATE store_products SET stock = MAX(0, stock - ?) WHERE id = ?", [pItem.quantity, pItem.id]);
                     });
 
-                    // Decrementar estoque da camisa do evento
-                    adjustTshirtStock(tshirt_size, existing);
+                    // Decrementar estoque da camisa do evento (exceto Kids / Aniversário da Elis)
+                    adjustTshirtStock(finalTshirt, existing);
 
                 const inscriptionPrice = catResult.price;
                 const totalAmount = inscriptionPrice + storeAmount;
@@ -947,9 +1015,10 @@ app.post('/api/public/register-athlete', (req, res) => {
     }
 
     const isKids = cleanCatId === 'kids' || cat.id === 'kids';
+    const isElis = cleanCatId === 'elis_2k' || cat.id === 'elis_2k';
     const finalEmail = isKids ? (responsible_email || email) : email;
     const finalPhone = isKids ? (responsible_phone || phone) : phone;
-    const finalTshirt = isKids ? 'Kids' : (tshirt_size || 'M');
+    const finalTshirt = isKids ? 'Kids' : (isElis ? 'Sem camisa' : (tshirt_size || 'M'));
 
     if (isKids) {
         if (!name || !cpf || !birth_date || !gender || !responsible_name || !responsible_cpf || !responsible_phone || !responsible_email || !responsible_birth) {
