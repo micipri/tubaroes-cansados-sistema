@@ -330,6 +330,27 @@ async function loadDashboard() {
                     }
                 }
             }
+            if (vacData['elis_2k']) {
+                const regElis = vacData['elis_2k'].registered;
+                const limElis = vacData['elis_2k'].limit;
+                const pctElis = Math.min(100, Math.round((regElis / limElis) * 100));
+                const badgeElis = document.getElementById('admin-vac-badge-elis');
+                const barElis = document.getElementById('admin-vac-bar-elis');
+
+                if (badgeElis) {
+                    badgeElis.textContent = `${regElis} / ${limElis} vagas (${Math.max(0, limElis - regElis)} restantes)`;
+                    if (regElis >= limElis) {
+                        badgeElis.style.background = 'rgba(239, 68, 68, 0.2)';
+                        badgeElis.style.color = '#f87171';
+                        badgeElis.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                        badgeElis.textContent = `ESGOTADO (${regElis}/${limElis})`;
+                    }
+                }
+                if (barElis) {
+                    barElis.style.width = `${pctElis}%`;
+                    if (regElis >= limElis) barElis.style.background = '#ef4444';
+                }
+            }
             if (vacData['1 km']) {
                 const reg1k = vacData['1 km'].registered;
                 const lim1k = vacData['1 km'].limit;

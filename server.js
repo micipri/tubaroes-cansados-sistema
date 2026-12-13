@@ -459,6 +459,7 @@ function getRaceVacancies(callback) {
     const LIMIT_RACE = 50;
     const LIMIT_PROMO = 10;
     const LIMIT_KIDS = 20;
+    const LIMIT_ELIS = 10;
 
     const query = `
         SELECT 
@@ -475,6 +476,7 @@ function getRaceVacancies(callback) {
         
         let total_2k = 0;
         let promo_2k = 0;
+        let total_elis = 0;
         let total_1k = 0;
         let promo_1k = 0;
         let total_kids = 0;
@@ -485,6 +487,8 @@ function getRaceVacancies(callback) {
 
             if (dist.includes('kid') || cat.includes('kid')) {
                 total_kids++;
+            } else if (cat.includes('elis')) {
+                total_elis++;
             } else if (dist.includes('2') || cat.includes('2')) {
                 total_2k++;
                 if (cat.includes('promocional')) {
@@ -515,6 +519,12 @@ function getRaceVacancies(callback) {
                     active: !promo_sold_out_2k
                 },
                 regular_unlocked: promo_sold_out_2k
+            },
+            'elis_2k': {
+                limit: LIMIT_ELIS,
+                registered: total_elis,
+                available: Math.max(0, LIMIT_ELIS - total_elis),
+                is_sold_out: total_elis >= LIMIT_ELIS
             },
             '1 km': {
                 limit: LIMIT_RACE,
