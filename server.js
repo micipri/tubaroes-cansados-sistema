@@ -448,7 +448,7 @@ app.get('/api/public/elis-vacancies', (req, res) => {
         (err, rows) => {
             if (err) return res.status(500).json({ error: err.message });
             const used = (rows || []).length;
-            const limit = 10;
+            const limit = 17;
             res.json({ limit, used, remaining: Math.max(0, limit - used) });
         }
     );
@@ -459,7 +459,7 @@ function getRaceVacancies(callback) {
     const LIMIT_RACE = 50;
     const LIMIT_PROMO = 10;
     const LIMIT_KIDS = 20;
-    const LIMIT_ELIS = 10;
+    const LIMIT_ELIS = 17;
 
     const query = `
         SELECT 
@@ -615,7 +615,7 @@ function validateVacanciesAndTshirt(cat, cleanTshirt, existingAthlete, callback)
             return;
         }
 
-        // Modalidade exclusiva Aniversário da Elis (10 vagas extras dedicadas, independentes das 50 vagas gerais)
+        // Modalidade exclusiva Aniversário da Elis (17 vagas extras dedicadas, independentes das 50 vagas gerais)
         if (catId === 'elis_2k') {
             const excludeClause = existingAthlete ? 'AND id != ' + existingAthlete.id : '';
             db.all(`
@@ -625,8 +625,8 @@ function validateVacanciesAndTshirt(cat, cleanTshirt, existingAthlete, callback)
                 ${excludeClause}
             `, [], (errElis, rowsElis) => {
                 if (errElis) return cbVac(errElis);
-                if ((rowsElis || []).length >= 10) {
-                    return cbVac(new Error('As 10 vagas exclusivas para o Aniversário da Elis estão esgotadas.'));
+                if ((rowsElis || []).length >= 17) {
+                    return cbVac(new Error('As 17 vagas exclusivas para o Aniversário da Elis estão esgotadas.'));
                 }
                 cbVac(null);
             });

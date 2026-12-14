@@ -513,13 +513,13 @@
                 if (data.remaining <= 0) {
                     isSoldOut = true;
                     pill.className = 'vacancy-pill sold-out';
-                    pill.innerHTML = '<i class="ri-close-circle-fill"></i> Vagas Esgotadas (10 de 10 preenchidas)';
+                    pill.innerHTML = '<i class="ri-close-circle-fill"></i> Vagas Esgotadas (17 de 17 preenchidas)';
                     document.getElementById('btn-proceed').disabled = true;
                 } else {
                     pill.innerHTML = `<i class="ri-check-double-line"></i> ${data.remaining} de ${data.limit} vagas disponíveis`;
                 }
             } catch (e) {
-                pill.innerHTML = '<i class="ri-information-line"></i> Edição Limitada: 10 vagas';
+                pill.innerHTML = '<i class="ri-information-line"></i> Edição Limitada: 17 vagas';
             }
         }
 
@@ -565,7 +565,7 @@
             document.getElementById('form-error-banner').style.display = 'none';
 
             if (isSoldOut) {
-                showError('As 10 vagas exclusivas para o Aniversário da Elis já foram preenchidas.');
+                showError('As 17 vagas exclusivas para o Aniversário da Elis já foram preenchidas.');
                 return;
             }
 
