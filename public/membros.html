@@ -1251,31 +1251,30 @@
                 document.getElementById('tutubas-month-label').textContent = `${data.month_name} ${data.year}`;
 
                 if (!data.birthdays || data.birthdays.length === 0) {
-                    listEl.innerHTML = `<p style="color: var(--text-muted); grid-column: 1 / -1;">Ainda não há aniversariantes cadastrados para ${esc(data.month_name)}. Preencha sua data de nascimento no perfil!</p>`;
+                    listEl.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 1.5rem; color: var(--text-muted);">
+                            <img src="/logodourada.jpg" alt="Tubarões Cansados" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin-bottom:8px;">
+                            <p style="margin:0;color:#fff;font-weight:700;">Não temos aniversariantes nesse mês.</p>
+                        </div>
+                    `;
                     return;
                 }
 
                 listEl.innerHTML = data.birthdays.map(b => {
                     const sportsList = ['Natação', ...(b.sports || [])];
                     if (b.other_sports) sportsList.push(b.other_sports);
-                    const initial = esc(b.full_name.trim().charAt(0).toUpperCase());
-                    const avatar = b.avatar_url
-                        ? `<img src="${esc(b.avatar_url)}" alt="${esc(b.full_name)}" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);">`
-                        : `<div style="width:46px;height:46px;border-radius:50%;background:rgba(245,158,11,0.2);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold-light);">${initial}</div>`;
+                    const photoSrc = b.avatar_url ? esc(b.avatar_url) : '/logodourada.jpg';
+                    const cleanName = esc(String(b.full_name || '').replace(/\s+/g, ' ').trim());
 
                     return `
-                        <div class="tutuba-card">
-                            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-                                ${avatar}
-                                <div>
-                                    <div style="font-weight:800;font-size:1.05rem;color:#fff;">${esc(b.full_name)}</div>
-                                    <div style="font-size:0.82rem;color:var(--gold-light);font-weight:700;">
-                                        🎂 Dia ${b.birthday_day} ${b.age ? `• ${b.age} anos` : ''}
-                                    </div>
-                                </div>
+                        <div class="tutuba-card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;">
+                            <img src="${photoSrc}" onerror="this.onerror=null;this.src='/logodourada.jpg';" alt="${cleanName}" style="width:82px;height:82px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:#0f172a;">
+                            <div style="font-weight:800;font-size:1.05rem;color:#fff;">${cleanName}</div>
+                            <div style="font-size:0.82rem;color:var(--gold-light);font-weight:700;">
+                                🎂 Dia ${b.birthday_day} de ${esc(data.month_name)}
                             </div>
-                            ${b.time_in_group ? `<div style="font-size:0.84rem;color:#cbd5e1;margin-bottom:8px;">🦈 <strong>${esc(b.time_in_group.label)}</strong> nos Tubarões</div>` : ''}
-                            ${b.has_black_cap ? `<div style="font-size:0.78rem;color:#fbbf24;font-weight:700;margin-bottom:8px;">🖤 Desafio Touca Preta 10km+</div>` : ''}
+                            ${b.time_in_group ? `<div style="font-size:0.82rem;color:#cbd5e1;">🦈 <strong>${esc(b.time_in_group.label)}</strong> nos Tubarões</div>` : ''}
+                            ${b.has_black_cap ? `<div style="font-size:0.78rem;color:#fbbf24;font-weight:700;">🖤 Desafio Touca Preta 10km+</div>` : ''}
                             <div>
                                 ${sportsList.map(s => `<span class="sport-tag">${esc(s)}</span>`).join('')}
                             </div>

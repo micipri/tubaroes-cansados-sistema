@@ -524,7 +524,7 @@
                 <span class="section-tag">🎂 Aniversariantes de <span id="landing-tutubas-month">...</span></span>
                 <h2 class="section-title">Tutubas do <span class="gold">Mês</span></h2>
                 <p style="color: rgba(255,255,255,0.75); max-width: 650px; margin: 12px auto 0; font-size: 1rem;">
-                    Celebrando a vida dos nossos atletas que fazem aniversário neste mês! Veja a idade, o tempo de casa nos Tubarões e os esportes que cada um pratica.
+                    Celebrando a vida dos nossos atletas que fazem aniversário neste mês! Confira quem são os Tutubas aniversariantes, seu tempo no grupo e os esportes que praticam.
                 </p>
             </div>
 
@@ -611,8 +611,10 @@
 
         // Donut chart
         (function(){
+            const el = document.getElementById('infraChart');
+            if (!el || typeof Chart === 'undefined') return;
             const d=[{label:'Placas de Publicidade',v:80},{label:'Bandeiras de Percurso',v:40},{label:'Wind Banners',v:10},{label:'Tendas Estruturais',v:4},{label:'Pórticos Infláveis',v:2}];
-            new Chart(document.getElementById('infraChart').getContext('2d'),{
+            new Chart(el.getContext('2d'),{
                 type:'doughnut',
                 data:{labels:d.map(x=>spWrapLabel(x.label)),datasets:[{data:d.map(x=>x.v),backgroundColor:['#0284c7','#38bdf8','#d4af37','#10b981','#0f172a'],borderWidth:2,borderColor:'#fff',hoverOffset:8}]},
                 options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right',labels:{padding:14,font:{size:12,family:'Outfit'}}},tooltip:spTT}}
@@ -621,8 +623,10 @@
 
         // ROI combo chart
         (function(){
+            const el = document.getElementById('roiChart');
+            if (!el || typeof Chart === 'undefined') return;
             const t=[{tier:'Cota Prata',price:2000,vis:35},{tier:'Cota Ouro',price:3000,vis:65},{tier:'Cota Diamante',price:6000,vis:100}];
-            new Chart(document.getElementById('roiChart').getContext('2d'),{
+            new Chart(el.getContext('2d'),{
                 data:{
                     labels:t.map(x=>spWrapLabel(x.tier)),
                     datasets:[
@@ -651,6 +655,7 @@
             ];
             const menu=document.getElementById('sp-asset-menu');
             const disp=document.getElementById('sp-asset-display');
+            if (!menu || !disp) return;
             function show(a,btn){
                 menu.querySelectorAll('.sp-asset-btn').forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
@@ -722,6 +727,7 @@
             ];
             const tabs=document.getElementById('sp-tier-tabs');
             const cont=document.getElementById('sp-tier-content');
+            if (!tabs || !cont) return;
             function showTier(tier,btn){
                 tabs.querySelectorAll('.sp-tab-btn').forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
@@ -737,7 +743,9 @@
             });
             showTier(tiers[0],tabs.querySelector('.sp-tab-btn'));
         })();
-        // Tutubas do Mês loader
+    </script>
+    <script>
+        // Tutubas do Mês loader (script isolado para atualização automática)
         (async function loadLandingTutubas() {
             const grid = document.getElementById('landing-tutubas-grid');
             const monthEl = document.getElementById('landing-tutubas-month');
@@ -746,16 +754,17 @@
             const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
             try {
-                const res = await fetch('/api/public/tutubas-do-mes');
+                const res = await fetch('/api/public/tutubas-do-mes', { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
                 if (monthEl) monthEl.textContent = `${data.month_name} ${data.year}`;
 
                 if (!data.birthdays || data.birthdays.length === 0) {
                     grid.innerHTML = `
-                        <div style="grid-column: 1 / -1; text-align: center; background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.15); border-radius: 16px; padding: 2.25rem 1.5rem; color: #cbd5e1;">
-                            <div style="font-size: 2rem; margin-bottom: 8px;">🎂🦈</div>
-                            <p style="margin: 0; font-size: 1.02rem;">Ainda não temos aniversariantes cadastrados para <strong>${esc(data.month_name)}</strong>.</p>
-                            <p style="margin: 8px 0 0; font-size: 0.9rem; color: #94a3b8;">Faz aniversário este mês? Cadastre seu perfil na Área do Membro para aparecer aqui!</p>
+                        <div style="grid-column: 1 / -1; text-align: center; background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.18); border-radius: 18px; padding: 2.5rem 1.5rem; color: #cbd5e1;">
+                            <img src="/logodourada.jpg" alt="Tubarões Cansados" style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; margin-bottom: 12px;">
+                            <p style="margin: 0; font-size: 1.15rem; font-weight: 700; color: #fff;">Não temos aniversariantes nesse mês.</p>
+                            <p style="margin: 8px 0 0; font-size: 0.9rem; color: #94a3b8;">Faz aniversário em ${esc(data.month_name)}? Cadastre seu perfil na Área do Membro para aparecer aqui!</p>
                         </div>
                     `;
                     return;
@@ -764,34 +773,32 @@
                 grid.innerHTML = data.birthdays.map(b => {
                     const sportsList = ['Natação', ...(b.sports || [])];
                     if (b.other_sports) sportsList.push(b.other_sports);
-                    const initial = esc(b.full_name.trim().charAt(0).toUpperCase());
-                    const avatar = b.avatar_url
-                        ? `<img src="${esc(b.avatar_url)}" alt="${esc(b.full_name)}" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; flex-shrink: 0;">`
-                        : `<div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(245, 158, 11, 0.2); border: 2px solid #fbbf24; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.3rem; color: #fbbf24; flex-shrink: 0;">${initial}</div>`;
+                    const photoSrc = b.avatar_url ? esc(b.avatar_url) : '/logodourada.jpg';
+                    const cleanName = esc(String(b.full_name || '').replace(/\s+/g, ' ').trim());
 
                     return `
-                        <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 1.35rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 10px;">
-                            <div style="display: flex; align-items: center; gap: 12px;">
-                                ${avatar}
-                                <div>
-                                    <div style="font-weight: 800; font-size: 1.08rem; color: #fff;">${esc(b.full_name)}</div>
-                                    <div style="font-size: 0.85rem; color: #fbbf24; font-weight: 700; margin-top: 2px;">
-                                        🎂 Dia ${b.birthday_day} ${b.age ? `• ${b.age} anos` : ''}
-                                    </div>
+                        <div style="background: linear-gradient(160deg, rgba(15, 23, 42, 0.95) 0%, rgba(12, 26, 48, 0.92) 100%); border: 1px solid rgba(251, 191, 36, 0.28); border-radius: 20px; padding: 1.75rem 1.35rem; box-shadow: 0 12px 30px rgba(0,0,0,0.38); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; transition: transform 0.2s;">
+                            <div style="position: relative; width: 112px; height: 112px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #fbbf24, #0284c7); box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);">
+                                <img src="${photoSrc}" onerror="this.onerror=null;this.src='/logodourada.jpg';" alt="${cleanName}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: #0f172a;">
+                            </div>
+                            <div>
+                                <div style="font-weight: 800; font-size: 1.18rem; color: #fff; line-height: 1.25;">${cleanName}</div>
+                                <div style="display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 0.85rem; color: #fbbf24; font-weight: 700; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 99px; padding: 4px 12px;">
+                                    🎂 Dia ${b.birthday_day} de ${esc(data.month_name)}
                                 </div>
                             </div>
                             ${b.time_in_group ? `
-                                <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; padding: 7px 10px; font-size: 0.85rem; color: #fde68a;">
-                                    🦈 <strong>${esc(b.time_in_group.label)}</strong> nos Tubarões Cansados
+                                <div style="font-size: 0.84rem; color: #fde68a; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 6px 12px; width: 100%;">
+                                    🦈 <strong>${esc(b.time_in_group.label)}</strong> nos Tubarões
                                 </div>
                             ` : ''}
                             ${b.has_black_cap ? `
-                                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #fbbf24; font-weight: 800; background: #000; border: 1px solid #fbbf24; border-radius: 99px; padding: 3px 10px; align-self: flex-start;">
+                                <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: #fbbf24; font-weight: 800; background: #000; border: 1px solid #fbbf24; border-radius: 99px; padding: 4px 12px;">
                                     🖤 Desafio Touca Preta 10 km+
                                 </div>
                             ` : ''}
-                            <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px;">
-                                ${sportsList.map(s => `<span style="background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 10px; border-radius: 99px; font-size: 0.76rem; font-weight: 700;">${esc(s)}</span>`).join('')}
+                            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 2px;">
+                                ${sportsList.map(s => `<span style="background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 700;">${esc(s)}</span>`).join('')}
                             </div>
                         </div>
                     `;

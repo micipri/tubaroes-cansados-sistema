@@ -2672,7 +2672,6 @@ app.get('/api/public/tutubas-do-mes', (req, res) => {
                 avatar_url: m.avatar_url || '',
                 birthday_day: bDay,
                 birthday_month: bMonth,
-                age: age > 0 && age < 120 ? age : null,
                 time_in_group: timeInGroup,
                 sports: parsedSports,
                 other_sports: m.other_sports || '',
