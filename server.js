@@ -2350,9 +2350,11 @@ function getBrazilDateParts() {
     };
 }
 
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '531889065079-3upjlnedfq0enmtvajrduhcr3q9gj2tl.apps.googleusercontent.com';
+
 app.get('/api/members/auth-config', (req, res) => {
     res.json({
-        googleClientId: process.env.GOOGLE_CLIENT_ID || null
+        googleClientId: GOOGLE_CLIENT_ID || null
     });
 });
 
@@ -2441,7 +2443,7 @@ app.post('/api/members/login', (req, res) => {
 
 app.post('/api/members/google-auth', async (req, res) => {
     const { credential } = req.body;
-    const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+    const expectedClientId = GOOGLE_CLIENT_ID;
     if (!expectedClientId) {
         return res.status(503).json({ error: 'Autenticação via Google não está configurada no servidor.' });
     }
