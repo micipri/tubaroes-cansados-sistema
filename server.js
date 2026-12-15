@@ -456,7 +456,8 @@ app.get('/api/public/elis-vacancies', (req, res) => {
 
 // Helper: Obter contagem de vagas, lotes promocionais e limites das provas
 function getRaceVacancies(callback) {
-    const LIMIT_RACE = 50;
+    const LIMIT_2K = 60;
+    const LIMIT_1K = 40;
     const LIMIT_PROMO = 10;
     const LIMIT_KIDS = 20;
     const LIMIT_ELIS = 17;
@@ -507,10 +508,10 @@ function getRaceVacancies(callback) {
 
         callback(null, {
             '2 km': {
-                limit: LIMIT_RACE,
+                limit: LIMIT_2K,
                 registered: total_2k,
-                available: Math.max(0, LIMIT_RACE - total_2k),
-                is_sold_out: total_2k >= LIMIT_RACE,
+                available: Math.max(0, LIMIT_2K - total_2k),
+                is_sold_out: total_2k >= LIMIT_2K,
                 promo: {
                     limit: LIMIT_PROMO,
                     registered: promo_2k,
@@ -527,10 +528,10 @@ function getRaceVacancies(callback) {
                 is_sold_out: total_elis >= LIMIT_ELIS
             },
             '1 km': {
-                limit: LIMIT_RACE,
+                limit: LIMIT_1K,
                 registered: total_1k,
-                available: Math.max(0, LIMIT_RACE - total_1k),
-                is_sold_out: total_1k >= LIMIT_RACE,
+                available: Math.max(0, LIMIT_1K - total_1k),
+                is_sold_out: total_1k >= LIMIT_1K,
                 promo: {
                     limit: LIMIT_PROMO,
                     registered: promo_1k,
@@ -633,7 +634,7 @@ function validateVacanciesAndTshirt(cat, cleanTshirt, existingAthlete, callback)
             return;
         }
 
-        // Provas de 1 km e 2 km (Limite de 50 vagas no total; 10 destinadas ao lote promocional de largada)
+        // Provas de 2 km (60 vagas) e 1 km (40 vagas) — total 100 vagas gerais; 10 promocionais por prova
         if (dist === '1 km' || dist === '2 km') {
             const excludeClause = existingAthlete ? 'AND id != ' + existingAthlete.id : '';
             const patternDist = `%${dist}%`;
@@ -655,9 +656,10 @@ function validateVacanciesAndTshirt(cat, cleanTshirt, existingAthlete, callback)
                     if (cName.includes('promocional')) promoCount++;
                 });
 
-                // Teto global da prova: 50 vagas
-                if (totalCount >= 50) {
-                    return cbVac(new Error(`As inscrições para a prova de ${dist} estão esgotadas (limite máximo de 50 vagas preenchido).`));
+                // Teto global da prova: 60 vagas para 2 km e 40 vagas para 1 km
+                const raceLimit = dist === '2 km' ? 60 : 40;
+                if (totalCount >= raceLimit) {
+                    return cbVac(new Error(`As inscrições para a prova de ${dist} estão esgotadas (limite máximo de ${raceLimit} vagas preenchido).`));
                 }
 
                 const isPromoCategory = catId.includes('promocional');
